@@ -53,6 +53,17 @@ namespace ArchiveUI
                         : new EditorTarget(asset);
                 });
 
+            var referencesItem = new ReferencesToolStripMenuItem(
+                host,
+                () =>
+                {
+                    AssetInfo? entry = GetSelectedAsset();
+
+                    return entry;
+                }
+                );
+
+            contextMenuStrip.Items.Add(referencesItem);
             contextMenuStrip.Items.Add(openInItem);
 
             this.host = host;
@@ -128,6 +139,7 @@ namespace ArchiveUI
 
         private void BindArchive()
         {
+            SetBinding(host.Archive.Current);
             host.Archive.Opened += (s, e) => { SetBinding(host.Archive.Current); };
             host.Archive.Closed += (s, e) => { SetBinding(null); };
         }
@@ -286,6 +298,7 @@ namespace ArchiveUI
 
 
         ARCHIVE_VIEWER = 1 + 2,// for testing
-        LEVEL_EDITOR = 2 + 4 + 8
+        LEVEL_EDITOR = 2 + 4 + 8,
+        REFERENCES = 2 + 4 + 8,
     }
 }

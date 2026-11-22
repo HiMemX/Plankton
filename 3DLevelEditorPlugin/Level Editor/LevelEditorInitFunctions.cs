@@ -63,6 +63,8 @@ namespace Plankton.Special_Editors.Level_Editor
             UpdateRenderInstances();
             UpdateContainerTypesCheckedListbox();
 
+            SetAssetListViewFilter();
+
         }
 
 

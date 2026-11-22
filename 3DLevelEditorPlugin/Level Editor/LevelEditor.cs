@@ -79,6 +79,8 @@ namespace Plankton.Special_Editors.Level_Editor
         public event EventHandler Undo;
         public event EventHandler Redo;
 
+        private AssetListView assetListView;
+
         public LevelEditor(IHost host, LevelEditorPreferences preferences)
         {
             InitializeComponent();
@@ -108,11 +110,27 @@ namespace Plankton.Special_Editors.Level_Editor
 
         private void SetupAssetListView(IHost host)
         {
-            AssetListView assetListView = new(host, AssetListViewOptions.LEVEL_EDITOR) { Dock = DockStyle.Fill};
+            assetListView = new(host, AssetListViewOptions.LEVEL_EDITOR) { Dock = DockStyle.Fill};
             assetListView.Parent = assetListViewPanel;
             assetListViewPanel.Controls.Add(assetListView);
 
+            assetListView.SelectedObjectsChanged += assetListView_SelectedObjectsChanged;
 
+        }
+
+        private void assetListView_SelectedObjectsChanged(object? sender, EventArgs e)
+        {
+            selectedContainers.Clear();
+            if (assetListView.SelectedItems.Count == 0) return;
+
+            List<TOCEntry> selectedEntries = assetListView.SelectedItems.Select(k => k.entry).ToList();
+
+            AddSelectedContainers(editableContainers.Where(k => selectedEntries.Contains(k.entry)).ToList());
+        }
+
+        private void SetAssetListViewFilter()
+        {
+            assetListView.SetFilter((AssetTreeNode node) => { return editableContainers.Any(k => k.entry == node.entry); });
         }
 
         private void OnLRSEditEndCallback()
@@ -406,6 +424,7 @@ namespace Plankton.Special_Editors.Level_Editor
             {
                 containerTypesCheckedListBox.SetItemChecked(i, true);
             }
+
         }
 
         public bool ContainerTypeIsChecked(Type type)

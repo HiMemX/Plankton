@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -36,6 +38,24 @@ namespace ArchiveUI.Helpers
             );
 
             return $"{number} {(bytes == 1 ? "Byte" : units[unit])}";
+        }
+
+        public static bool ContainsUlong(List<byte> bytes, ulong value)
+        {
+            ReadOnlySpan<byte> span = CollectionsMarshal.AsSpan(bytes);
+
+            for (int i = 0; i <= span.Length - 8; i += 8)
+            {
+                ReadOnlySpan<byte> slice = span.Slice(i, 8);
+
+                if (BinaryPrimitives.ReadUInt64LittleEndian(slice) == value ||
+                    BinaryPrimitives.ReadUInt64BigEndian(slice) == value)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 

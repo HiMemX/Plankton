@@ -41,6 +41,11 @@
             fpsLabelText = new System.Windows.Forms.Label();
             assetNameLabel = new System.Windows.Forms.Label();
             splitContainer2 = new System.Windows.Forms.SplitContainer();
+            assetListViewPanel = new System.Windows.Forms.Panel();
+            editOptionsTabControl = new System.Windows.Forms.TabControl();
+            propertyGridTabPage = new System.Windows.Forms.TabPage();
+            selectedPropertyGrid = new System.Windows.Forms.PropertyGrid();
+            transformTabPage = new System.Windows.Forms.TabPage();
             easyEditPanel = new System.Windows.Forms.Panel();
             scaleGroupBox = new System.Windows.Forms.GroupBox();
             scaleVectorInputBox = new CustomControls.Vector3InputBox();
@@ -48,9 +53,6 @@
             rotationVectorInputBox = new CustomControls.Vector3InputBox();
             positionGroupBox = new System.Windows.Forms.GroupBox();
             positionVectorInputBox = new CustomControls.Vector3InputBox();
-            editOptionsTabControl = new System.Windows.Forms.TabControl();
-            propertyGridTabPage = new System.Windows.Forms.TabPage();
-            selectedPropertyGrid = new System.Windows.Forms.PropertyGrid();
             displaySettingsTabPage = new System.Windows.Forms.TabPage();
             splitContainer3 = new System.Windows.Forms.SplitContainer();
             containerTypesCheckedListBox = new System.Windows.Forms.CheckedListBox();
@@ -58,8 +60,6 @@
             eventsTabPage = new System.Windows.Forms.TabPage();
             listBox1 = new System.Windows.Forms.ListBox();
             openLinkAssetButton = new System.Windows.Forms.Button();
-            transformTabPage = new System.Windows.Forms.TabPage();
-            assetListViewPanel = new System.Windows.Forms.Panel();
             levelViewRightClickMenu.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
             splitContainer1.Panel1.SuspendLayout();
@@ -70,19 +70,19 @@
             splitContainer2.Panel1.SuspendLayout();
             splitContainer2.Panel2.SuspendLayout();
             splitContainer2.SuspendLayout();
+            editOptionsTabControl.SuspendLayout();
+            propertyGridTabPage.SuspendLayout();
+            transformTabPage.SuspendLayout();
             easyEditPanel.SuspendLayout();
             scaleGroupBox.SuspendLayout();
             rotationGroupBox.SuspendLayout();
             positionGroupBox.SuspendLayout();
-            editOptionsTabControl.SuspendLayout();
-            propertyGridTabPage.SuspendLayout();
             displaySettingsTabPage.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)splitContainer3).BeginInit();
             splitContainer3.Panel1.SuspendLayout();
             splitContainer3.Panel2.SuspendLayout();
             splitContainer3.SuspendLayout();
             eventsTabPage.SuspendLayout();
-            transformTabPage.SuspendLayout();
             SuspendLayout();
             // 
             // levelViewRightClickMenu
@@ -118,7 +118,7 @@
             splitContainer1.Panel2.Controls.Add(splitContainer2);
             splitContainer1.Panel2MinSize = 20;
             splitContainer1.Size = new System.Drawing.Size(1226, 661);
-            splitContainer1.SplitterDistance = 942;
+            splitContainer1.SplitterDistance = 897;
             splitContainer1.TabIndex = 0;
             // 
             // renderer
@@ -129,7 +129,7 @@
             renderer.Location = new System.Drawing.Point(0, 0);
             renderer.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             renderer.Name = "renderer";
-            renderer.Size = new System.Drawing.Size(942, 638);
+            renderer.Size = new System.Drawing.Size(897, 638);
             renderer.TabIndex = 1;
             // 
             // infoPanel
@@ -142,7 +142,7 @@
             infoPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
             infoPanel.Location = new System.Drawing.Point(0, 638);
             infoPanel.Name = "infoPanel";
-            infoPanel.Size = new System.Drawing.Size(942, 23);
+            infoPanel.Size = new System.Drawing.Size(897, 23);
             infoPanel.TabIndex = 0;
             // 
             // cameraLabelValue
@@ -186,7 +186,7 @@
             assetNameLabel.Dock = System.Windows.Forms.DockStyle.Fill;
             assetNameLabel.Location = new System.Drawing.Point(0, 0);
             assetNameLabel.Name = "assetNameLabel";
-            assetNameLabel.Size = new System.Drawing.Size(942, 23);
+            assetNameLabel.Size = new System.Drawing.Size(897, 23);
             assetNameLabel.TabIndex = 4;
             assetNameLabel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
@@ -205,9 +205,65 @@
             // splitContainer2.Panel2
             // 
             splitContainer2.Panel2.Controls.Add(editOptionsTabControl);
-            splitContainer2.Size = new System.Drawing.Size(280, 661);
-            splitContainer2.SplitterDistance = 238;
+            splitContainer2.Size = new System.Drawing.Size(325, 661);
+            splitContainer2.SplitterDistance = 398;
             splitContainer2.TabIndex = 1;
+            // 
+            // assetListViewPanel
+            // 
+            assetListViewPanel.Dock = System.Windows.Forms.DockStyle.Fill;
+            assetListViewPanel.Location = new System.Drawing.Point(0, 0);
+            assetListViewPanel.Name = "assetListViewPanel";
+            assetListViewPanel.Size = new System.Drawing.Size(325, 398);
+            assetListViewPanel.TabIndex = 0;
+            // 
+            // editOptionsTabControl
+            // 
+            editOptionsTabControl.Controls.Add(propertyGridTabPage);
+            editOptionsTabControl.Controls.Add(transformTabPage);
+            editOptionsTabControl.Controls.Add(displaySettingsTabPage);
+            editOptionsTabControl.Controls.Add(eventsTabPage);
+            editOptionsTabControl.Dock = System.Windows.Forms.DockStyle.Fill;
+            editOptionsTabControl.Location = new System.Drawing.Point(0, 0);
+            editOptionsTabControl.Multiline = true;
+            editOptionsTabControl.Name = "editOptionsTabControl";
+            editOptionsTabControl.SelectedIndex = 0;
+            editOptionsTabControl.Size = new System.Drawing.Size(325, 259);
+            editOptionsTabControl.TabIndex = 2;
+            // 
+            // propertyGridTabPage
+            // 
+            propertyGridTabPage.Controls.Add(selectedPropertyGrid);
+            propertyGridTabPage.Location = new System.Drawing.Point(4, 24);
+            propertyGridTabPage.Name = "propertyGridTabPage";
+            propertyGridTabPage.Padding = new System.Windows.Forms.Padding(3);
+            propertyGridTabPage.Size = new System.Drawing.Size(317, 231);
+            propertyGridTabPage.TabIndex = 0;
+            propertyGridTabPage.Text = "Properties";
+            propertyGridTabPage.UseVisualStyleBackColor = true;
+            // 
+            // selectedPropertyGrid
+            // 
+            selectedPropertyGrid.Dock = System.Windows.Forms.DockStyle.Fill;
+            selectedPropertyGrid.HelpVisible = false;
+            selectedPropertyGrid.Location = new System.Drawing.Point(3, 3);
+            selectedPropertyGrid.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            selectedPropertyGrid.Name = "selectedPropertyGrid";
+            selectedPropertyGrid.PropertySort = System.Windows.Forms.PropertySort.NoSort;
+            selectedPropertyGrid.Size = new System.Drawing.Size(311, 225);
+            selectedPropertyGrid.TabIndex = 0;
+            selectedPropertyGrid.ToolbarVisible = false;
+            selectedPropertyGrid.PropertyValueChanged += selectedPropertyGrid_PropertyValueChanged;
+            // 
+            // transformTabPage
+            // 
+            transformTabPage.Controls.Add(easyEditPanel);
+            transformTabPage.Location = new System.Drawing.Point(4, 24);
+            transformTabPage.Name = "transformTabPage";
+            transformTabPage.Size = new System.Drawing.Size(317, 289);
+            transformTabPage.TabIndex = 3;
+            transformTabPage.Text = "Transform";
+            transformTabPage.UseVisualStyleBackColor = true;
             // 
             // easyEditPanel
             // 
@@ -218,7 +274,7 @@
             easyEditPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             easyEditPanel.Location = new System.Drawing.Point(0, 0);
             easyEditPanel.Name = "easyEditPanel";
-            easyEditPanel.Size = new System.Drawing.Size(272, 391);
+            easyEditPanel.Size = new System.Drawing.Size(317, 289);
             easyEditPanel.TabIndex = 0;
             // 
             // scaleGroupBox
@@ -228,7 +284,7 @@
             scaleGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             scaleGroupBox.Location = new System.Drawing.Point(0, 194);
             scaleGroupBox.Name = "scaleGroupBox";
-            scaleGroupBox.Size = new System.Drawing.Size(272, 97);
+            scaleGroupBox.Size = new System.Drawing.Size(300, 97);
             scaleGroupBox.TabIndex = 2;
             scaleGroupBox.TabStop = false;
             scaleGroupBox.Text = "Scale";
@@ -239,7 +295,7 @@
             scaleVectorInputBox.Location = new System.Drawing.Point(3, 19);
             scaleVectorInputBox.Name = "scaleVectorInputBox";
             scaleVectorInputBox.SetVector3Callback = null;
-            scaleVectorInputBox.Size = new System.Drawing.Size(266, 75);
+            scaleVectorInputBox.Size = new System.Drawing.Size(294, 75);
             scaleVectorInputBox.TabIndex = 0;
             scaleVectorInputBox.Value = ((float, float, float))resources.GetObject("scaleVectorInputBox.Value");
             scaleVectorInputBox.X = 0F;
@@ -253,7 +309,7 @@
             rotationGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             rotationGroupBox.Location = new System.Drawing.Point(0, 97);
             rotationGroupBox.Name = "rotationGroupBox";
-            rotationGroupBox.Size = new System.Drawing.Size(272, 97);
+            rotationGroupBox.Size = new System.Drawing.Size(300, 97);
             rotationGroupBox.TabIndex = 1;
             rotationGroupBox.TabStop = false;
             rotationGroupBox.Text = "Rotation";
@@ -264,7 +320,7 @@
             rotationVectorInputBox.Location = new System.Drawing.Point(3, 19);
             rotationVectorInputBox.Name = "rotationVectorInputBox";
             rotationVectorInputBox.SetVector3Callback = null;
-            rotationVectorInputBox.Size = new System.Drawing.Size(266, 75);
+            rotationVectorInputBox.Size = new System.Drawing.Size(294, 75);
             rotationVectorInputBox.TabIndex = 0;
             rotationVectorInputBox.Value = ((float, float, float))resources.GetObject("rotationVectorInputBox.Value");
             rotationVectorInputBox.X = 0F;
@@ -278,7 +334,7 @@
             positionGroupBox.Dock = System.Windows.Forms.DockStyle.Top;
             positionGroupBox.Location = new System.Drawing.Point(0, 0);
             positionGroupBox.Name = "positionGroupBox";
-            positionGroupBox.Size = new System.Drawing.Size(272, 97);
+            positionGroupBox.Size = new System.Drawing.Size(300, 97);
             positionGroupBox.TabIndex = 0;
             positionGroupBox.TabStop = false;
             positionGroupBox.Text = "Position";
@@ -289,50 +345,12 @@
             positionVectorInputBox.Location = new System.Drawing.Point(3, 19);
             positionVectorInputBox.Name = "positionVectorInputBox";
             positionVectorInputBox.SetVector3Callback = null;
-            positionVectorInputBox.Size = new System.Drawing.Size(266, 75);
+            positionVectorInputBox.Size = new System.Drawing.Size(294, 75);
             positionVectorInputBox.TabIndex = 0;
             positionVectorInputBox.Value = ((float, float, float))resources.GetObject("positionVectorInputBox.Value");
             positionVectorInputBox.X = 0F;
             positionVectorInputBox.Y = 0F;
             positionVectorInputBox.Z = 0F;
-            // 
-            // editOptionsTabControl
-            // 
-            editOptionsTabControl.Controls.Add(propertyGridTabPage);
-            editOptionsTabControl.Controls.Add(transformTabPage);
-            editOptionsTabControl.Controls.Add(displaySettingsTabPage);
-            editOptionsTabControl.Controls.Add(eventsTabPage);
-            editOptionsTabControl.Dock = System.Windows.Forms.DockStyle.Fill;
-            editOptionsTabControl.Location = new System.Drawing.Point(0, 0);
-            editOptionsTabControl.Multiline = true;
-            editOptionsTabControl.Name = "editOptionsTabControl";
-            editOptionsTabControl.SelectedIndex = 0;
-            editOptionsTabControl.Size = new System.Drawing.Size(280, 419);
-            editOptionsTabControl.TabIndex = 2;
-            // 
-            // propertyGridTabPage
-            // 
-            propertyGridTabPage.Controls.Add(selectedPropertyGrid);
-            propertyGridTabPage.Location = new System.Drawing.Point(4, 24);
-            propertyGridTabPage.Name = "propertyGridTabPage";
-            propertyGridTabPage.Padding = new System.Windows.Forms.Padding(3);
-            propertyGridTabPage.Size = new System.Drawing.Size(272, 391);
-            propertyGridTabPage.TabIndex = 0;
-            propertyGridTabPage.Text = "Properties";
-            propertyGridTabPage.UseVisualStyleBackColor = true;
-            // 
-            // selectedPropertyGrid
-            // 
-            selectedPropertyGrid.Dock = System.Windows.Forms.DockStyle.Fill;
-            selectedPropertyGrid.HelpVisible = false;
-            selectedPropertyGrid.Location = new System.Drawing.Point(3, 3);
-            selectedPropertyGrid.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
-            selectedPropertyGrid.Name = "selectedPropertyGrid";
-            selectedPropertyGrid.PropertySort = System.Windows.Forms.PropertySort.NoSort;
-            selectedPropertyGrid.Size = new System.Drawing.Size(266, 385);
-            selectedPropertyGrid.TabIndex = 0;
-            selectedPropertyGrid.ToolbarVisible = false;
-            selectedPropertyGrid.PropertyValueChanged += selectedPropertyGrid_PropertyValueChanged;
             // 
             // displaySettingsTabPage
             // 
@@ -341,7 +359,7 @@
             displaySettingsTabPage.Location = new System.Drawing.Point(4, 24);
             displaySettingsTabPage.Name = "displaySettingsTabPage";
             displaySettingsTabPage.Padding = new System.Windows.Forms.Padding(3);
-            displaySettingsTabPage.Size = new System.Drawing.Size(272, 391);
+            displaySettingsTabPage.Size = new System.Drawing.Size(317, 289);
             displaySettingsTabPage.TabIndex = 1;
             displaySettingsTabPage.Text = "Display";
             displaySettingsTabPage.UseVisualStyleBackColor = true;
@@ -360,8 +378,8 @@
             // splitContainer3.Panel2
             // 
             splitContainer3.Panel2.Controls.Add(renderSettingsPropertyGrid);
-            splitContainer3.Size = new System.Drawing.Size(266, 385);
-            splitContainer3.SplitterDistance = 187;
+            splitContainer3.Size = new System.Drawing.Size(311, 283);
+            splitContainer3.SplitterDistance = 137;
             splitContainer3.TabIndex = 2;
             // 
             // containerTypesCheckedListBox
@@ -372,7 +390,7 @@
             containerTypesCheckedListBox.IntegralHeight = false;
             containerTypesCheckedListBox.Location = new System.Drawing.Point(0, 0);
             containerTypesCheckedListBox.Name = "containerTypesCheckedListBox";
-            containerTypesCheckedListBox.Size = new System.Drawing.Size(266, 187);
+            containerTypesCheckedListBox.Size = new System.Drawing.Size(311, 137);
             containerTypesCheckedListBox.TabIndex = 0;
             containerTypesCheckedListBox.ItemCheck += containerTypesCheckedListBox_ItemCheck;
             // 
@@ -383,7 +401,7 @@
             renderSettingsPropertyGrid.Location = new System.Drawing.Point(0, 0);
             renderSettingsPropertyGrid.Name = "renderSettingsPropertyGrid";
             renderSettingsPropertyGrid.PropertySort = System.Windows.Forms.PropertySort.Alphabetical;
-            renderSettingsPropertyGrid.Size = new System.Drawing.Size(266, 194);
+            renderSettingsPropertyGrid.Size = new System.Drawing.Size(311, 142);
             renderSettingsPropertyGrid.TabIndex = 1;
             renderSettingsPropertyGrid.ToolbarVisible = false;
             // 
@@ -394,7 +412,7 @@
             eventsTabPage.Location = new System.Drawing.Point(4, 24);
             eventsTabPage.Name = "eventsTabPage";
             eventsTabPage.Padding = new System.Windows.Forms.Padding(3);
-            eventsTabPage.Size = new System.Drawing.Size(272, 391);
+            eventsTabPage.Size = new System.Drawing.Size(317, 289);
             eventsTabPage.TabIndex = 2;
             eventsTabPage.Text = "Events";
             eventsTabPage.UseVisualStyleBackColor = true;
@@ -407,37 +425,19 @@
             listBox1.ItemHeight = 15;
             listBox1.Location = new System.Drawing.Point(3, 3);
             listBox1.Name = "listBox1";
-            listBox1.Size = new System.Drawing.Size(266, 362);
+            listBox1.Size = new System.Drawing.Size(311, 260);
             listBox1.TabIndex = 1;
             // 
             // openLinkAssetButton
             // 
             openLinkAssetButton.Dock = System.Windows.Forms.DockStyle.Bottom;
-            openLinkAssetButton.Location = new System.Drawing.Point(3, 365);
+            openLinkAssetButton.Location = new System.Drawing.Point(3, 263);
             openLinkAssetButton.Name = "openLinkAssetButton";
-            openLinkAssetButton.Size = new System.Drawing.Size(266, 23);
+            openLinkAssetButton.Size = new System.Drawing.Size(311, 23);
             openLinkAssetButton.TabIndex = 2;
             openLinkAssetButton.Text = "Open LinkAssetEditor";
             openLinkAssetButton.UseVisualStyleBackColor = true;
             openLinkAssetButton.Click += openLinkAssetButton_Click;
-            // 
-            // transformTabPage
-            // 
-            transformTabPage.Controls.Add(easyEditPanel);
-            transformTabPage.Location = new System.Drawing.Point(4, 24);
-            transformTabPage.Name = "transformTabPage";
-            transformTabPage.Size = new System.Drawing.Size(272, 391);
-            transformTabPage.TabIndex = 3;
-            transformTabPage.Text = "Transform";
-            transformTabPage.UseVisualStyleBackColor = true;
-            // 
-            // assetListViewPanel
-            // 
-            assetListViewPanel.Dock = System.Windows.Forms.DockStyle.Fill;
-            assetListViewPanel.Location = new System.Drawing.Point(0, 0);
-            assetListViewPanel.Name = "assetListViewPanel";
-            assetListViewPanel.Size = new System.Drawing.Size(280, 238);
-            assetListViewPanel.TabIndex = 0;
             // 
             // LevelEditor
             // 
@@ -459,19 +459,19 @@
             splitContainer2.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)splitContainer2).EndInit();
             splitContainer2.ResumeLayout(false);
+            editOptionsTabControl.ResumeLayout(false);
+            propertyGridTabPage.ResumeLayout(false);
+            transformTabPage.ResumeLayout(false);
             easyEditPanel.ResumeLayout(false);
             scaleGroupBox.ResumeLayout(false);
             rotationGroupBox.ResumeLayout(false);
             positionGroupBox.ResumeLayout(false);
-            editOptionsTabControl.ResumeLayout(false);
-            propertyGridTabPage.ResumeLayout(false);
             displaySettingsTabPage.ResumeLayout(false);
             splitContainer3.Panel1.ResumeLayout(false);
             splitContainer3.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)splitContainer3).EndInit();
             splitContainer3.ResumeLayout(false);
             eventsTabPage.ResumeLayout(false);
-            transformTabPage.ResumeLayout(false);
             ResumeLayout(false);
         }
 
