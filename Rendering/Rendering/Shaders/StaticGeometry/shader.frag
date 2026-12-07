@@ -266,6 +266,7 @@ void main()
     if (!passesAlphaTest(FragColor.a))
         discard;
 
+
     if ((MaterialOpsFlags & 0x08) == 0) return; // Skip fog if the material state op disables it.
     
     float fogFactor = calculateFogFactor(viewDepth);

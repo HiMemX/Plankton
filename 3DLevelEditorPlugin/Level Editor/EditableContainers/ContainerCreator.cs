@@ -28,6 +28,7 @@ namespace Plankton.Special_Editors.Level_Editor.EditableContainers
             if (entry.entity is NPCGeneric) return new NPCGenericContainer(entry);
             if (entry.entity is PuckReflector) return new PuckReflectorContainer(entry);
             if (entry.entity is MovePoint) return new MovePointContainer(entry);
+            if (entry.entity is WallNet) return new WallNetContainer(entry);
 
             return null;
         }

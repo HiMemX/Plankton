@@ -91,6 +91,9 @@ namespace Plankton.Rendering.SB09Wii
             GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)TextureMagFilter.Linear);
             GL.TexImage2D(TextureTarget.Texture2D, 0, PixelInternalFormat.Rgba, loadingmap.Width, loadingmap.Height,
                 0, OpenTK.Graphics.OpenGL4.PixelFormat.Bgra, PixelType.UnsignedByte, loadingmapdata.Scan0);
+            
+            GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureLodBias, -1f);
+
             GL.GenerateMipmap(GenerateMipmapTarget.Texture2D);
 
         }
