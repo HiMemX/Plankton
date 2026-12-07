@@ -22,7 +22,6 @@ uniform sampler2D environmentMap;
 uniform sampler2D diffuseMap1;
 uniform sampler2D blendMap;
 uniform sampler2D lightkitLookups[12];
-
 uniform int MaterialOpsFlags;
 
 uniform vec4 ambientScale;
@@ -59,6 +58,9 @@ uniform vec2 gxKitDiffuseAlpha = vec2(-1.0);
 uniform vec3 gxKitK0 = vec3(-1.0);
 uniform int gxDiffuseType = -1;
 uniform vec3 gxCoverageRaster = vec3(1.0);
+// Optional GX raster RGB for the traced lightmap path. A negative value uses
+// the vertex ambient color if present and omits the dynamic light term.
+uniform vec3 gxLightmapRaster = vec3(-1.0);
 
 vec2 mappedUV(int shift, vec2 fallback)
 {
@@ -204,10 +206,11 @@ void main()
 
     // A missing LightKit does not turn the GX raster/material color black.
     vec3 lightingFactor = vec3(1.0);
-    // For texture types 0/2 with this simple feature set, InitShader selects
-    // stages 22 and 39 (type 2 can append a stage, so restrict the exact path to 0).
+    // Type 0 uses stages 22/39. Type 1 uses 22/37/40 with the same RGB
+    // combination and the split diffuse opacity supplied in diffuseColor.a.
     const int kitDiffuseMask = 0x400000 | 0x300000 | 0x8000 | 0x107;
-    bool kitDiffuse = (ShaderOpsFlags & kitDiffuseMask) == 0x101 && gxDiffuseType == 0;
+    bool kitDiffuse = (ShaderOpsFlags & kitDiffuseMask) == 0x101
+                   && (gxDiffuseType == 0 || gxDiffuseType == 1);
     if (lightkitidx >= 0 && useLightKits) {
         // Static sampler indexing works around driver issues with sampler arrays.
         if(lightkitidx == 0) vertexColor = texture(lightkitLookups[0], lightkitUV);
@@ -226,7 +229,19 @@ void main()
     } else if (useVertexColor) {
         lightingFactor = 2.0 * clamp(Color.rgb, 0.0, 1.0);
     }
-    FragColor.rgb *= lightingFactor;
+    bool gxLightmapPath = (uint(ShaderOpsFlags) & ~0x40u) == 0x8006028bu
+                       && (gxDiffuseType == -1 || gxDiffuseType == 0 || gxDiffuseType == 1);
+    if (gxLightmapPath) {
+        // Stage 25 stores RASC + lightmap * K0 in C1. Stage 39 (or
+        // stage 37 for split-alpha diffuse) modulates C1 by diffuse at x2.
+        vec3 raster = (useVertexColor ? Color.rgb : vec3(0.0));
+        if (all(greaterThanEqual(gxLightmapRaster, vec3(0.0))))
+            raster = gxLightmapRaster;
+        vec3 c1 = clamp(raster + lightMapColor.rgb * (0.5 * ambientScale.rgb), 0.0, 1.0);
+        FragColor.rgb = clamp(2.0 * diffuseColor.rgb * c1, 0.0, 1.0);
+    } else {
+        FragColor.rgb *= lightingFactor;
+    }
     if (kitDiffuse && lightkitidx >= 0) {
         // Stage 22 writes C1 = clamp(RASC + TEXC * K0.rgb).
         // Stage 39 writes CPREV = clamp(diffuse.rgb * C1 * 2).
@@ -239,11 +254,11 @@ void main()
         }
     }
 
-    // The simple depth/coverage shader family uses texture alpha for RGB
-    // and a constant for alpha. This also applies when RGB writes are masked.
-    if ((ShaderOpsFlags & 0x400001) == 0x400001 && gxDiffuseType >= 0) {
-        bool constantOne = gxDiffuseType == 1 || gxDiffuseType == 3;
-        FragColor = vec4(diffuseColor.a * gxCoverageRaster, constantOne ? 1.0 : 0.0);
+    // Stages 77/78 use diffuse TEXA for coverage, including on RGB-masked
+    // draws. For split textures, diffuseColor.a holds the second image.
+    if ((ShaderOpsFlags & 0x400001) == 0x400001) {
+        FragColor = vec4(diffuseColor.a * gxCoverageRaster,
+                         diffuseColor.a * alphaMultiplier);
     }
     FragColor.rgb = clamp(FragColor.rgb + environmentScale * environmentMapColor.rgb, 0.0, 1.0);
 

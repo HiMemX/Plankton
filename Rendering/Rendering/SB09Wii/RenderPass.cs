@@ -35,10 +35,6 @@ namespace Plankton.Rendering.SB09Wii
         public override bool sort { get; set; } = false;
         public override bool CanRender { get; set; } = false;
 
-        public override void Render()
-        {
-            
-        }
 
         public override void RenderInstance(int instanceindex)
         {
@@ -209,10 +205,10 @@ namespace Plankton.Rendering.SB09Wii
 
         
 
-        public override void ApplyRenderStates()
+        public override void ApplyRenderStates(Rendering.Shader shader)
         {
-            if (effectRenderMode != null) effectRenderMode.ApplyRenderStates();
-            if (materialRenderMode != null) materialRenderMode.ApplyRenderStates();
+            if (effectRenderMode != null) effectRenderMode.ApplyRenderStates(shader);
+            if (materialRenderMode != null) materialRenderMode.ApplyRenderStates(shader);
         }
 
 

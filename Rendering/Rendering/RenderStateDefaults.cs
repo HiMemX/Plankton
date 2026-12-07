@@ -7,7 +7,7 @@ public static class RenderStateDefaults
 {
     // Call before every draw. Pass true for a draw from the sorted
     // transparent list, false for a draw from the non-transparent list.
-    public static void Apply(bool transparent)
+    public static void Apply(Shader shader, bool transparent)
     {
         GL.Enable(EnableCap.DepthTest);
         GL.DepthMask(!transparent);
@@ -24,5 +24,9 @@ public static class RenderStateDefaults
 
         GL.ColorMask(true, true, true, !transparent);
         GL.Enable(EnableCap.Dither);
+
+        shader.SetInt("alphaTestEnabled", transparent ? 1 : 0);
+        shader.SetInt("alphaCompare", 6);
+        shader.SetFloat("alphaReference", 1f / 255f);
     }
 }

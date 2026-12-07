@@ -13,8 +13,7 @@ namespace Plankton.Rendering.Base
         public abstract TextureSet textureSet { get; set; } // Only references to the actual textures
 
         public abstract void SetShaderConstants(Plankton.Rendering.Shader shader);
-        public abstract void ApplyRenderStates();
-        public abstract void Render();
+        public abstract void ApplyRenderStates(Rendering.Shader shader);
         public abstract void RenderInstance(int instanceindex);
 
         public abstract GeometryBase geometry { get; set; }

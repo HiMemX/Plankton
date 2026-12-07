@@ -3,6 +3,7 @@ using System;
 using OpenTK.Graphics.OpenGL4;
 using HoArchive;
 using SB09WiiAsset;
+using System.Windows.Forms;
 
 namespace Plankton.Rendering.SB09Wii;
 
@@ -13,7 +14,16 @@ namespace Plankton.Rendering.SB09Wii;
 // The caller handles RenderMode priority, scope/restoration, and draw ordering.
 public static class RenderStateApplier
 {
-    public static void Apply(RenderState state)
+    public static void ApplyAlphaTest(
+            Plankton.Rendering.Shader shader,
+            uint enabled, uint comparison, uint reference)
+    {
+        shader.SetInt("alphaTestEnabled", enabled != 0 ? 1 : 0);
+        shader.SetInt("alphaCompare", (int)comparison);
+        shader.SetFloat("alphaReference", (reference & 0xFF) / 255f);
+    }
+
+    public static void Apply(RenderState state, Rendering.Shader shader)
     {
         uint value = state.rawValue;
         switch (state.id)
@@ -40,7 +50,7 @@ public static class RenderStateApplier
                 }
             case enRenderStateID.GX_BLEND_SOURCE_FACTOR_INDEX:
                 GL.GetInteger(GetPName.BlendDstRgb, out int currentDst);
-                GL.BlendFunc(SourceFactor(value),(BlendingFactor)currentDst);
+                GL.BlendFunc(SourceFactor(value), (BlendingFactor)currentDst);
                 return;
             case enRenderStateID.GX_BLEND_DESTINATION_FACTOR_INDEX:
                 GL.GetInteger(GetPName.BlendSrcRgb, out int currentSrc);
@@ -50,11 +60,11 @@ public static class RenderStateApplier
                 switch (value)
                 {
                     case 0: GL.Disable(EnableCap.CullFace); return;
-                    case 2:
+                    case 1:
                         GL.Enable(EnableCap.CullFace);
                         GL.CullFace(CullFaceMode.Front);
                         return;
-                    case 1:
+                    case 2:
                         GL.Enable(EnableCap.CullFace);
                         GL.CullFace(CullFaceMode.Back);
                         return;
@@ -71,10 +81,15 @@ public static class RenderStateApplier
                 SetEnabled(EnableCap.Dither, value != 0);
                 return;
 
-            // Core OpenGL has no fixed-function alpha test. These need shader logic.
             case enRenderStateID.GX_ALPHA_TEST_ENABLE:
+                shader.SetInt("alphaTestEnabled", value != 0 ? 1 : 0);
+                MessageBox.Show("test");
+                return;
             case enRenderStateID.GX_ALPHA_COMPARE_FUNCTION:
+                shader.SetInt("alphaCompare", (int)value);
+                return;
             case enRenderStateID.GX_ALPHA_REFERENCE:
+                shader.SetFloat("alphaReference", NormalizeAlphaReference(value));
                 return;
 
             // GX destination-alpha override has no direct OpenGL state equivalent.
@@ -99,6 +114,11 @@ public static class RenderStateApplier
             default:
                 throw new NotSupportedException($"No verified mapping for RenderState ID {(ushort)state.id}.");
         }
+    }
+
+    private static float NormalizeAlphaReference(uint reference)
+    {
+        return (reference & 0xFF) / 255f;
     }
 
     private static BlendingFactor SourceFactor(uint index)

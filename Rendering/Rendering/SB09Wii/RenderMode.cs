@@ -27,9 +27,9 @@ namespace Plankton.Rendering.SB09Wii
             
         }
 
-        public override void ApplyRenderStates()
+        public override void ApplyRenderStates(Rendering.Shader shader)
         {
-            foreach(RenderState state in rendermode.states) RenderStateApplier.Apply(state);
+            foreach(RenderState state in rendermode.states) RenderStateApplier.Apply(state, shader);
         }
 
 

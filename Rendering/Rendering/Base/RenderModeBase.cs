@@ -15,7 +15,7 @@ namespace Plankton.Rendering.Base
 
         public abstract sbyte Layer { get; }
 
-        public abstract void ApplyRenderStates();
+        public abstract void ApplyRenderStates(Rendering.Shader shader);
 
     }
 }

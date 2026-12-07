@@ -579,16 +579,16 @@ namespace Plankton.Custom_Controls
                     if (renderSettings.alphaTransparency && pass.sort) continue;//) { continue; }//
 
 
-                    RenderStateDefaults.Apply(false);
+                    RenderStateDefaults.Apply(shader, false);
                     pass.SetShaderConstants(shader);
-                    pass.ApplyRenderStates();
+                    pass.ApplyRenderStates(shader);
 
                     SetupTextures(pass);
 
                     renderthis.Render();
                 }
             }
-            RenderStateDefaults.Apply(false);
+            RenderStateDefaults.Apply(shader, false);
             if (!renderSettings.alphaTransparency) return;
             // ALPHA TRANSPARENCY
             //return; // Disabled for now because of performance reasons. Optimize via compute shader perhaps?
@@ -649,12 +649,12 @@ namespace Plankton.Custom_Controls
                     pass.SetShaderConstants(shader);
                     SetupTextures(pass);
 
-                    RenderStateDefaults.Apply(true);
-                    pass.ApplyRenderStates();
+                    RenderStateDefaults.Apply(shader, true);
+                    pass.ApplyRenderStates(shader);
                     geometry.RenderInstance(instanceDepth.InstanceIndex);
                 }
             }
-            RenderStateDefaults.Apply(false);
+            RenderStateDefaults.Apply(shader, false);
 
             //renderhelper.DisableBlending();
         }
