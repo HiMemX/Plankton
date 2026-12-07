@@ -19,7 +19,7 @@ namespace Plankton.Special_Editors.Level_Editor.EditableContainers.SB09Wii
         public CurveContainer(TOCEntry entry)
         {
             this.entry = entry;
-            isInstanced = false;
+            renderType = SelectableRenderableRenderType.NONE;
 
         }
         

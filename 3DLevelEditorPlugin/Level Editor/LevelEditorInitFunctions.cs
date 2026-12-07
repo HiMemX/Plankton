@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Linq;
@@ -13,6 +14,7 @@ using OpenTK.Graphics;
 using OpenTK.Graphics.OpenGL4;
 using Plankton.Rendering;
 using Plankton.Rendering.Base;
+using Plankton.Rendering.SB09Wii;
 using Plankton.Special_Editors.Level_Editor.EditableContainers;
 using SB09WiiAsset;
 
@@ -111,12 +113,54 @@ namespace Plankton.Special_Editors.Level_Editor
             entry.Init();
         }
 
+
+        public ModelInstance ResolveModelInstance(EditableContainer container)
+        {
+            if (container.renderType == SelectableRenderableRenderType.MODEL_REFERENCE) return container.GetModelInstance();
+
+            if (container.renderType == SelectableRenderableRenderType.SB09WII_NPCGENERIC)
+            {
+                TOCEntry characterAssets = null;
+                ulong characterID = 0;
+
+                ulong npcTemplateID = container.GetNPCTemplateID();
+                if (npcTemplateID != 0)
+                {
+                    TOCEntry npcTemplate = handler.GetAsset(npcTemplateID);
+                    if (npcTemplate != null)
+                    {
+                        SB09WiiAsset.NPCTemplate template = (SB09WiiAsset.NPCTemplate)npcTemplate.entity;
+                        characterID = template.ChrAssetID;
+                    }
+                }
+                if (container.GetCharacterAssetsID() != 0)
+                {
+                    characterID = container.GetCharacterAssetsID();
+                }
+
+                if (characterID != 0)
+                {
+                    characterAssets = handler.GetAsset(characterID);
+                }
+
+                if (characterAssets != null)
+                {
+
+                    SB09WiiAsset.CharacterAssets asset = (SB09WiiAsset.CharacterAssets)characterAssets.entity;
+                    //Debug.debugWindow.AddEntry("LevelEditorRendering", characterAssets.uidSelf.ToString("X16"));
+                    return new ModelInstance(asset.ModelPrototypeID, asset.LightKitID, container.GetInstanceMatrix());
+                }
+                
+            }
+            return container.GetModelInstance();
+        }
+
         public void InitSuperInstance(EditableContainer container, uint attr, bool onlyupdate)
         {
             if (container.entry.delete) { return; }
 
-            ModelInstance instance = container.GetModelInstance();
-            
+            ModelInstance instance = ResolveModelInstance(container);
+
             uint flags = 0;
             if (selectedContainer != null)
             {

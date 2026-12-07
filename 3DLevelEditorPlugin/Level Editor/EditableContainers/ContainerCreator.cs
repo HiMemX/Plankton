@@ -27,6 +27,7 @@ namespace Plankton.Special_Editors.Level_Editor.EditableContainers
             if (entry.entity is Curve) return new CurveContainer(entry);
             if (entry.entity is NPCGeneric) return new NPCGenericContainer(entry);
             if (entry.entity is PuckReflector) return new PuckReflectorContainer(entry);
+            if (entry.entity is MovePoint) return new MovePointContainer(entry);
 
             return null;
         }

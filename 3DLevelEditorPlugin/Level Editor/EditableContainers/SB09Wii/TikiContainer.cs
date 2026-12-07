@@ -18,7 +18,7 @@ namespace Plankton.Special_Editors.Level_Editor.EditableContainers.SB09Wii
         public TikiContainer(TOCEntry entry)
         {
             this.entry = entry;
-            isInstanced = true;
+            renderType = SelectableRenderableRenderType.MODEL_REFERENCE;
 
             defaultLightKit = enumDefaultLightKitType.NPC;
 

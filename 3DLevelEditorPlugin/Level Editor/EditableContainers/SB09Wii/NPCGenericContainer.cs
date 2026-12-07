@@ -20,7 +20,7 @@ namespace Plankton.Special_Editors.Level_Editor.EditableContainers.SB09Wii
         public NPCGenericContainer(TOCEntry entry)
         {
             this.entry = entry;
-            isInstanced = true;
+            renderType = SelectableRenderableRenderType.SB09WII_NPCGENERIC;
 
             defaultLightKit = enumDefaultLightKitType.NPC;
             
@@ -60,6 +60,16 @@ namespace Plankton.Special_Editors.Level_Editor.EditableContainers.SB09Wii
         public override ModelInstance GetModelInstance()
         {
             return new ModelInstance(asset.modelInstance, GetInstanceMatrix());
+        }
+
+        public override ulong GetNPCTemplateID()
+        {
+            return _asset.NPCTemplate;
+        }
+
+        public override ulong GetCharacterAssetsID()
+        {
+            return _asset.ChrAssetID;
         }
 
         public override Matrix4x4 GetInstanceMatrix()

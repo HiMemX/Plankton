@@ -69,7 +69,8 @@ void main()
 
         float align3 = max(0.0, dot(Normal, kit.light3));
         float align4 = max(0.0, dot(Normal, kit.light4));
-        vec3 ambient = useVertexColor ? Color.rgb : kit.ambientcolor;
+        // LightKit passes use black for the GX channel 0 ambient register.
+        vec3 ambient = useVertexColor ? Color.rgb : vec3(0.0);
         vec3 raster = ambient + 0.5 * (kit.color3 * align3 + kit.color4 * align4);
         lightKitLighting = vec4(clamp(raster, 0.0, 1.0), Color.a);
     }

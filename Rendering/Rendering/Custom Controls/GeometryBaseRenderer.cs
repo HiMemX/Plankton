@@ -160,7 +160,7 @@ namespace Plankton.Custom_Controls
                 AlphaBits = 8,
                 DepthBits = 24,
                 StencilBits = 8,
-                NumberOfSamples = 8
+                NumberOfSamples = 4
             };
 
             glControl = new GLControl(glSettings)
@@ -443,11 +443,14 @@ namespace Plankton.Custom_Controls
 
                 container.RenderToSelectionBuffer(attr);
             }*/
-            GL.LineWidth(10);
-            renderhelper.SetupSelectionShader();
-            renderhelper.RenderSolid();
-            renderhelper.SetupSelectionShader(true);
-            renderhelper.RenderNonSolid();
+            if (renderSettings.showNonGeometryObjects)
+            {
+                GL.LineWidth(10);
+                renderhelper.SetupSelectionShader();
+                renderhelper.RenderSolid();
+                renderhelper.SetupSelectionShader(true);
+                renderhelper.RenderNonSolid();
+            }
 
             selectionFrame.Unbind();
             GL.Enable(EnableCap.Multisample);
@@ -630,7 +633,7 @@ namespace Plankton.Custom_Controls
                 }
             }
 
-            Debug.debugWindow.AddEntry("nrnrne", transparentGeometries.Count.ToString());
+            // Debug.debugWindow.AddEntry("nrnrne", transparentGeometries.Count.ToString());
             // Sort via depth
             depthList.Sort((a, b) => b.Depth.CompareTo(a.Depth));
 
@@ -819,8 +822,11 @@ namespace Plankton.Custom_Controls
             // Instanced geometry
             DrawGeometryPool();
 
+            if (!renderSettings.showNonGeometryObjects) return;
+
             // Transparent
             renderhelper.EnableBlending();
+
 
             GL.LineWidth(1);
             renderhelper.SetupRegularShader();

@@ -36,5 +36,7 @@ namespace Rendering.Rendering
 
         [DisplayName("Show grid")]
         public bool showGrid { get; set; } = true;
+        [DisplayName("Show non-geometry objects")]
+        public bool showNonGeometryObjects { get; set; } = true;
     }
 }
