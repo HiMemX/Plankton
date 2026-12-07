@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using HoArchive;
 using OpenTK.Graphics.OpenGL4;
 using Plankton.Rendering.Base;
+using RenderingInternal;
 using SB09WiiAsset;
 
 namespace Plankton.Rendering.SB09Wii
@@ -13,6 +14,8 @@ namespace Plankton.Rendering.SB09Wii
     public class Geometry : Rendering.Base.GeometryBase
     {
         public GeometryAsset entity;
+
+        
 
         public Geometry(TOCEntry asset, ResourcePool resourcePool) : base(asset, resourcePool)
         {
@@ -39,6 +42,10 @@ namespace Plankton.Rendering.SB09Wii
         {
             return entity.GetBoundSphereRadius();
         }
+        public override List<ulong> GetRendTextureIDs()
+        {
+            return entity.GetRendTextureIDs();
+        }
 
         public override List<ulong> GetBufferIDs()
         {
@@ -50,19 +57,22 @@ namespace Plankton.Rendering.SB09Wii
             return entity.GetIndexBufferID();
         }
 
+
         public override ulong GetMaterialID()
         {
             return entity.GetMaterialID();
         }
 
-        public override List<ulong> GetRendTextureIDs()
-        {
-            return entity.GetRendTextureIDs();
-        }
+        
 
         public override void UpdateAssociates()
         {
             
+        }
+
+        public override void ApplyShaderConstants(Rendering.Shader shader)
+        {
+            shader.SetInt("Flags", Flags);
         }
 
         public override void Init()
@@ -70,9 +80,6 @@ namespace Plankton.Rendering.SB09Wii
             //Debug.debugWindow.AddEntry("Geometry.Init", "starting init");
             if (asset.delete) return;
 
-
-
-            CanRender = false;
             // Stuff that needs to init:
             // VertexBuffer
             // ElementBuffer
@@ -80,18 +87,8 @@ namespace Plankton.Rendering.SB09Wii
             // InstanceBuffer
             //if (((GeometryAsset)geometry)._streams[0].stride == 16) { return; } // PFST rawblobs can go fuck themselves rn // 18.10.2025: This changes RIGHT NOW!
 
-            BaseClass material = resourcePool.GetAssetFromPool(resourcePool.aMaterialPool, GetMaterialID());
-            if (material == null) { return; }
-
-            BaseClass effect = resourcePool.GetAssetFromPool(resourcePool.aEffectPool, ((MaterialBase)material).GetEffectID());
-            if (effect == null) { return; }
-
-            BaseClass shader = resourcePool.GetAssetFromPool(resourcePool.aShaderPool, ((EffectBase)effect).GetShaderID());
-            if (shader == null) { return; }
-
             List<BaseClass> vertexbuffers = resourcePool.GetAssetsFromPool(resourcePool.rawblobPool, GetBufferIDs());
             BaseClass indexbuffer = resourcePool.GetAssetFromPool(resourcePool.rawblobPool, GetIndexBufferID());
-
 
             foreach (BaseClass buf in vertexbuffers)
             {
@@ -100,9 +97,23 @@ namespace Plankton.Rendering.SB09Wii
             if (indexbuffer == null) { return; }
 
 
+
+            BaseClass material = resourcePool.GetAssetFromPool(resourcePool.aMaterialPool, GetMaterialID());
+            if (material == null) { return; }
+
+            BaseClass effect = resourcePool.GetAssetFromPool(resourcePool.aEffectPool, ((MaterialBase)material).GetEffectID());
+            if (effect == null) { return; }
+
+            List<ulong> shaderIDs = ((EffectBase)effect).GetShaderIDs().ToList();
+            List<ulong> renderModeIDs = ((EffectBase)effect).GetRenderModeIDs().ToList();
+            RenderModeBase? materialRenderMode = resourcePool.GetAssetFromPool(resourcePool.aRenderModePool, ((MaterialBase)material).GetRenderModeID()) as RenderModeBase;
+
+
+            
+
+            BaseClass? shader = resourcePool.GetAssetFromPool(resourcePool.aShaderPool, ((EffectBase)effect).GetFirstShaderID());
+
             ShaderInfo info = ((ShaderBase)shader).GetShaderInfo();
-            ShaderOpsFlags = ((GenericShader)((Shader)shader).entity)._shaderOps.flags;
-            //Debug.debugWindow.AddEntry("Geometry", ShaderOpsFlags.ToString("X4"));
 
             // Preprocess Vertex Data
             (List<List<float>>, List<int>) blobs = ProcessVertexIndexBuffers(vertexbuffers, indexbuffer, info);
@@ -159,116 +170,8 @@ namespace Plankton.Rendering.SB09Wii
             GL.BindBuffer(BufferTarget.ElementArrayBuffer, ElementBuffer.handle);
             GL.BufferData(BufferTarget.ElementArrayBuffer, indexblob.Count * sizeof(int), indexblob.ToArray(), BufferUsageHint.StaticDraw);
 
-            // Copy texturebuffers
-            List<TextureBase> textures = GetTextures(resourcePool, (MaterialBase)material);
-            List<TextureBase> rendTextures = GetRendTextures(resourcePool);
-
-            if(info.materialSettings.ambientScaleIndex != 255)
-            {
-                int idx = info.materialSettings.ambientScaleIndex;
-                Pointer32_f ptr = (Pointer32_f)((SB09WiiAsset.Material)material.asset.entity).materialParams[idx].__anon;
-                ambientScale = new OpenTK.Mathematics.Color4(ptr.f[0], ptr.f[1], ptr.f[2], 1);
-            }
-            if (info.materialSettings.environmentMapIndex != 255)
-            {
-                int idx = info.materialSettings.environmentMapIndex;
-                Pointer32_SamplerParamData ptr = (Pointer32_SamplerParamData)((SB09WiiAsset.Material)material.asset.entity).materialParams[idx].__anon;
-                textureSet.environmentMapID = ptr.samp[0].textureID;
-                TextureBase t = (TextureBase)resourcePool.GetAssetFromPool(resourcePool.aTexturePool, ptr.samp[0].textureID);
-                textureSet.environmentMap = t.buffer;
-            }
-
-            if (info.materialSettings.diffuseMapIndex != 255)
-            {
-                int idx = info.materialSettings.diffuseMapIndex;
-                Pointer32_SamplerParamData ptr = (Pointer32_SamplerParamData)((SB09WiiAsset.Material)material.asset.entity).materialParams[idx].__anon;
-                textureSet.diffuseMapID = ptr.samp[0].textureID;
-                TextureBase t = (TextureBase)resourcePool.GetAssetFromPool(resourcePool.aTexturePool, ptr.samp[0].textureID);
-                textureSet.diffuseMap = t.buffer;
-            }
-            if (info.rendParamSettings.diffuseMapIndex != 255)
-            {
-                int idx = info.rendParamSettings.diffuseMapIndex;
-                Pointer32_SamplerParamData ptr = (Pointer32_SamplerParamData)((SB09WiiAsset.GeometryAsset)asset.entity)._rendParams[idx].__anon;
-                textureSet.diffuseMapID = ptr.samp[0].textureID;
-                TextureBase t = (TextureBase)resourcePool.GetAssetFromPool(resourcePool.aTexturePool, ptr.samp[0].textureID);
-                textureSet.diffuseMap = t.buffer;
-            }
-
-            if (info.materialSettings.lightMapIndex != 255)
-            {
-                int idx = info.materialSettings.lightMapIndex;
-                Pointer32_SamplerParamData ptr = (Pointer32_SamplerParamData)((SB09WiiAsset.Material)material.asset.entity).materialParams[idx].__anon;
-                textureSet.lightMapID = ptr.samp[0].textureID;
-                TextureBase t = (TextureBase)resourcePool.GetAssetFromPool(resourcePool.aTexturePool, ptr.samp[0].textureID);
-                textureSet.lightMap = t.buffer;
-            }
-            if (info.rendParamSettings.lightMapIndex != 255)
-            {
-                int idx = info.rendParamSettings.lightMapIndex;
-                Pointer32_SamplerParamData ptr = (Pointer32_SamplerParamData)((SB09WiiAsset.GeometryAsset)asset.entity)._rendParams[idx].__anon;
-                textureSet.lightMapID = ptr.samp[0].textureID;
-                TextureBase t = (TextureBase)resourcePool.GetAssetFromPool(resourcePool.aTexturePool, ptr.samp[0].textureID);
-                textureSet.lightMap = t.buffer;
-            }
-
-            if (info.materialSettings.diffuseMap1Index != 255)
-            {
-                int idx = info.materialSettings.diffuseMap1Index;
-                Pointer32_SamplerParamData ptr = (Pointer32_SamplerParamData)((SB09WiiAsset.Material)material.asset.entity).materialParams[idx].__anon;
-                textureSet.diffuseMap1ID = ptr.samp[0].textureID;
-                TextureBase t = (TextureBase)resourcePool.GetAssetFromPool(resourcePool.aTexturePool, ptr.samp[0].textureID);
-                textureSet.diffuseMap1 = t.buffer;
-            }
-            if (info.rendParamSettings.diffuseMap1Index != 255)
-            {
-                int idx = info.rendParamSettings.diffuseMap1Index;
-                Pointer32_SamplerParamData ptr = (Pointer32_SamplerParamData)((SB09WiiAsset.GeometryAsset)asset.entity)._rendParams[idx].__anon;
-                textureSet.diffuseMap1ID = ptr.samp[0].textureID;
-                TextureBase t = (TextureBase)resourcePool.GetAssetFromPool(resourcePool.aTexturePool, ptr.samp[0].textureID);
-                textureSet.diffuseMap1 = t.buffer;
-            }
-
-            if (info.materialSettings.blendMapIndex != 255)
-            {
-                int idx = info.materialSettings.blendMapIndex;
-                Pointer32_SamplerParamData ptr = (Pointer32_SamplerParamData)((SB09WiiAsset.Material)material.asset.entity).materialParams[idx].__anon;
-                textureSet.blendMapID = ptr.samp[0].textureID;
-                TextureBase t = (TextureBase)resourcePool.GetAssetFromPool(resourcePool.aTexturePool, ptr.samp[0].textureID);
-                textureSet.blendMap = t.buffer;
-            }
-            if (info.rendParamSettings.blendMapIndex != 255)
-            {
-                int idx = info.rendParamSettings.blendMapIndex;
-                Pointer32_SamplerParamData ptr = (Pointer32_SamplerParamData)((SB09WiiAsset.GeometryAsset)asset.entity)._rendParams[idx].__anon;
-                textureSet.blendMapID = ptr.samp[0].textureID;
-                TextureBase t = (TextureBase)resourcePool.GetAssetFromPool(resourcePool.aTexturePool, ptr.samp[0].textureID);
-                textureSet.blendMap = t.buffer;
-            }
-
-            if (info.materialSettings.environmentScaleIndex != 255)
-            {
-                int idx = info.materialSettings.environmentScaleIndex;
-                Pointer32_f ptr = (Pointer32_f)((SB09WiiAsset.Material)material.asset.entity).materialParams[idx].__anon;
-                environmentScale = ptr.f[0];
-            }
-
-            List<MaterialSettings> settings = new List<MaterialSettings>() { info.materialSettings, info.rendParamSettings };
-            List<List<TextureBase>> textureSets = new List<List<TextureBase>>() { textures, rendTextures }; // Not Rendering.TextureSet
 
 
-            int bit = 0;
-            TextureBase texture;
-
-
-
-            // TEMPORARY UNTIL WE FIND OUT HOW RENDERMODES WORK
-            isTransparent = (((MaterialBase)material).GetRenderModeID() != 0 || ((EffectBase)effect).GetRenderModeID() != 0);
-
-
-            // Init instance buffer
-            //GenerateHandle(geometry.InstanceBuffer);
-            // TRY TO DEBUG THE OTHER STUFF FIRST // Alright, all debugged!
             Helpers.GenerateHandle(InstanceBuffer);
             //BufferGeometryInstances(entry);
 
@@ -307,10 +210,19 @@ namespace Plankton.Rendering.SB09Wii
 
 
 
-            //if(entry.uidSelf == 0xBB44B40D1E2CE3BC) { MessageBox.Show(geometry.InstanceMatrices.Count.ToString()); }
+            passes = new();
+            for (int i = 0; i < shaderIDs.Count; i++)
+            {
+                BaseClass? pass_shader = resourcePool.GetAssetFromPool(resourcePool.aShaderPool, shaderIDs[i]);
+                if (shader == null) { continue; }
+                BaseClass? rendermode = resourcePool.GetAssetFromPool(resourcePool.aRenderModePool, renderModeIDs[i]);
 
-            CanRender = true;
+                RenderPass pass = new RenderPass(resourcePool, (ShaderBase)pass_shader, (RenderModeBase)rendermode, materialRenderMode, this);
+                passes.Add(pass);
+            }
         }
+
+
 
         public (MemoryStreamEndian, MemoryStreamEndian) ConvertFromPFSTStream(
             MemoryStreamEndian src,
@@ -501,36 +413,6 @@ namespace Plankton.Rendering.SB09Wii
 
         }
 
-
-        public List<TextureBase> GetTextures(ResourcePool resourcePool, MaterialBase material)
-        {
-            List<TextureBase> textures = new();
-            TextureBase t;
-
-            foreach (ulong id in material.GetTextureIDs())
-            {
-                t = (TextureBase)resourcePool.GetAssetFromPool(resourcePool.aTexturePool, id);
-                textures.Add(t);
-            }
-
-            return textures;
-        }
-
-        public List<TextureBase> GetRendTextures(ResourcePool resourcePool)
-        {
-            List<TextureBase> textures = new();
-            TextureBase t;
-
-            foreach (ulong id in GetRendTextureIDs())
-            {
-                textures.Add((TextureBase)resourcePool.GetAssetFromPool(resourcePool.aTexturePool, id));
-            }
-
-            return textures;
-        }
-
-
-
         public List<ChannelInfo> GetSortedChannelInfos(ShaderInfo info, int buffercount) // NOTE: THIS APPROACH ASSUMES THAT ALL VINDICES ARE TAKEN
         {
             List<ChannelInfo> output = new();
@@ -603,7 +485,6 @@ namespace Plankton.Rendering.SB09Wii
         {
             CopyFromStream(dest, src, info.vstride, info.voffset, index);
         }
-
 
     }
 }

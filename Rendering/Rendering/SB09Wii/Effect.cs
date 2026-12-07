@@ -18,30 +18,44 @@ namespace Plankton.Rendering.SB09Wii
             entity = (SB09WiiAsset.Effect)asset.entity;
         }
 
-        public override ulong GetRenderModeID()
+        public override IEnumerable<ulong> GetRenderModeIDs()
         {
-            return entity.GetRenderModeID();
-        }
+            byte lodIndex = entity.techniques[0].stages.element3.lodIndex;
+            ushort featureIndex = entity.lods[lodIndex].featureIndex;
+            ushort passIndex = entity.features[featureIndex].passIndex;
+            ushort passCount = entity.features[featureIndex].passCount;
 
-        public override ulong GetShaderID()
-        {
-            foreach(Technique tech in entity.techniques)
+            List<ulong> renderModeIDs = new List<ulong>();
+            for (int i = 0; i < passCount; i++)
             {
-                if (tech.name.str != "") continue;
-
-                int lodindex = tech.stages.element3.lodIndex;
-
-                int featureindex = entity.lods[lodindex].featureIndex;
-
-                int passindex = entity.features[featureindex].passIndex;
-                int passcount = entity.features[featureindex].passCount;
-
-                int shaderindex = entity.passes[passindex + passcount - 1].shaderIndex;
-
-                return entity.shaders[shaderindex].shaderID;
+                ushort shaderIndex = entity.passes[passIndex + i].shaderIndex;
+                renderModeIDs.Add(entity.shaders[shaderIndex].renderModeID);
             }
 
-            return entity.GetShaderID(); // Old algo, fallback
+            return renderModeIDs;
+        }
+
+        public override ulong GetFirstShaderID()
+        {
+            return entity.shaders[0].shaderID;
+        }
+
+        public override IEnumerable<ulong> GetShaderIDs()
+        {
+
+            byte lodIndex = entity.techniques[0].stages.element3.lodIndex;
+            ushort featureIndex = entity.lods[lodIndex].featureIndex;
+            ushort passIndex = entity.features[featureIndex].passIndex;
+            ushort passCount = entity.features[featureIndex].passCount;
+
+            List<ulong> shaderIDs = new List<ulong>();
+            for (int i = 0; i < passCount; i++)
+            {
+                ushort shaderIndex = entity.passes[passIndex + i].shaderIndex;
+                shaderIDs.Add(entity.shaders[shaderIndex].shaderID);
+            }
+
+            return shaderIDs;
         }
 
         public override void Init()

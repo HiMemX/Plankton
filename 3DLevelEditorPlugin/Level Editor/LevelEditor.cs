@@ -731,6 +731,7 @@ namespace Plankton.Special_Editors.Level_Editor
 
         private void exportToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            /*
             ExportWindow export = new();
             DialogResult result = export.ShowDialog(this);
 
@@ -784,7 +785,7 @@ namespace Plankton.Special_Editors.Level_Editor
                 }
             }
 
-            aGeometryExporter.Export(objects, dialog.FileName);
+            aGeometryExporter.Export(objects, dialog.FileName); */
         }
     }
 

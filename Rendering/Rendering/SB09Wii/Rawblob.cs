@@ -33,7 +33,7 @@ namespace Plankton.Rendering.SB09Wii
 
             // If it's a vertex buffer blob
             resourcePool.DoActionOnPool(resourcePool.aGeometryPool, (entry) => {
-                if (((GeometryBase)entry).GetBufferIDs().Contains(asset.uidSelf)) { entry.Init(); } // If geometry has this buffer, init it again
+                if ((entry as GeometryBase).GetBufferIDs().Contains(asset.uidSelf)) { entry.Init(); } // If geometry has this buffer, init it again
             });
 
             // If it's an index buffer blob

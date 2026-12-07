@@ -36,6 +36,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UndoRedoPlugin", "UndoRedoP
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchiveUI", "ArchiveUI\ArchiveUI.csproj", "{867457D4-C567-4DEC-9CCB-093A395D4589}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScriptEditorPlugin", "ScriptEditorPlugin\ScriptEditorPlugin.csproj", "{92B9D9AC-30EF-4774-98DA-AE6DA4BA823E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -94,6 +96,10 @@ Global
 		{867457D4-C567-4DEC-9CCB-093A395D4589}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{867457D4-C567-4DEC-9CCB-093A395D4589}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{867457D4-C567-4DEC-9CCB-093A395D4589}.Release|Any CPU.Build.0 = Release|Any CPU
+		{92B9D9AC-30EF-4774-98DA-AE6DA4BA823E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{92B9D9AC-30EF-4774-98DA-AE6DA4BA823E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{92B9D9AC-30EF-4774-98DA-AE6DA4BA823E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{92B9D9AC-30EF-4774-98DA-AE6DA4BA823E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -110,6 +116,7 @@ Global
 		{5893756B-96E7-4A52-9004-D99EB9E23541} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{78EF5FC1-A72D-4191-B2FF-D8A7F7B582EF} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{867457D4-C567-4DEC-9CCB-093A395D4589} = {732B24A6-3945-4C6C-BAAD-5818AD820BE3}
+		{92B9D9AC-30EF-4774-98DA-AE6DA4BA823E} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1F05FB7F-0650-420C-B0D6-1299F61F5AEE}

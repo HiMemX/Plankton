@@ -16,6 +16,8 @@ namespace Plankton.Rendering
         public List<BaseClass> aInstancePool = new();
         public List<BaseClass> aMaterialPool = new();
         public List<BaseClass> aShaderPool = new();
+        public List<BaseClass> aRenderModePool = new();
+
         public List<BaseClass> aTexturePool = new();
         public List<BaseClass> rawblobPool = new();
         public List<TOCEntry> lightKitPool = new(); // Not a specialized class, will be Truth or Square Wii only for now (Future me should probably make seperate renderers alltogether)
@@ -35,6 +37,7 @@ namespace Plankton.Rendering
             lightKitPool.Clear();
             lightKitScenePool.Clear();
             fogPool.Clear();
+            aRenderModePool.Clear();
         }
 
 
@@ -50,6 +53,7 @@ namespace Plankton.Rendering
             else if (o is ShaderBase) { aShaderPool.Add(o); }
             else if (o is TextureBase) { aTexturePool.Add(o); }
             else if (o is RawblobBase) { rawblobPool.Add(o); }
+            else if (o is RenderModeBase) { aRenderModePool.Add(o); }
             else if (entry.wmlTypeID == wmlTypeID.LightKit) { lightKitPool.Add(entry); }
             else if (entry.wmlTypeID == wmlTypeID.LightKitScene) lightKitScenePool.Add(entry);
             else if (entry.wmlTypeID == wmlTypeID.Fog) fogPool.Add(entry);
@@ -70,13 +74,13 @@ namespace Plankton.Rendering
             }
         }
 
-        public void DoActionOnPool(List<BaseClass> pool, Action<TOCEntry> act)
+        /*public void DoActionOnPool(List<BaseClass> pool, Action<TOCEntry> act)
         {
             foreach(BaseClass entry in pool)
             {
                 act(entry.asset);
             }
-        }
+        }*/
 
 
         public void DoActionOnEffectPool(Action<TOCEntry> act)

@@ -33,6 +33,7 @@ namespace ArchiveUI
         public List<AssetTreeNode> Items => treeListView.Objects.Cast<AssetTreeNode>().ToList();
         public List<AssetTreeNode> SelectedItems => treeListView.SelectedObjects.Cast<AssetTreeNode>().ToList();
 
+        public AssetTreeNode? SelectedItem => treeListView.SelectedObject as AssetTreeNode;
 
 
 
@@ -42,29 +43,7 @@ namespace ArchiveUI
 
             handler = host.Archive.Current;
 
-            var openInItem = new OpenInToolStripMenuItem(
-                host.Editors,
-                () =>
-                {
-                    AssetInfo? asset = GetSelectedAsset();
-
-                    return asset == null
-                        ? null
-                        : new EditorTarget(asset);
-                });
-
-            var referencesItem = new ReferencesToolStripMenuItem(
-                host,
-                () =>
-                {
-                    AssetInfo? entry = GetSelectedAsset();
-
-                    return entry;
-                }
-                );
-
-            contextMenuStrip.Items.Add(referencesItem);
-            contextMenuStrip.Items.Add(openInItem);
+            AssetContextMenuBuilder.AddToMenuStrip(contextMenuStrip, host, GetSelectedAsset);
 
             this.host = host;
             this.options = options;
@@ -72,6 +51,8 @@ namespace ArchiveUI
             Setup();
 
             ScrollWheelBugWorkaround();
+
+            Disposed += OnDisposed;
         }
 
         private void ScrollWheelBugWorkaround()
@@ -83,7 +64,7 @@ namespace ArchiveUI
             };
         }
 
-        private AssetInfo GetSelectedAsset()
+        private AssetInfo? GetSelectedAsset()
         {
             if (treeListView.SelectedItems.Count == 0) return null;
             return new AssetInfo(handler, (TOCEntry)((NodeTag)(treeListView.SelectedObjects[0] as AssetTreeNode).Tag).header);
@@ -135,13 +116,24 @@ namespace ArchiveUI
             if (OptionEnabled(AssetListViewOptions.SHOW_DETAILS)) AddDetailViewColumns();
             if (OptionEnabled(AssetListViewOptions.CATEGORIZE_TYPE)) SetupTypeGrouping();
             if (OptionEnabled(AssetListViewOptions.ARCHIVE_BOUND)) BindArchive();
+            
+            treeListView.MultiSelect = OptionEnabled(AssetListViewOptions.MULTI_SELECT);
         }
 
         private void BindArchive()
         {
             SetBinding(host.Archive.Current);
-            host.Archive.Opened += (s, e) => { SetBinding(host.Archive.Current); };
-            host.Archive.Closed += (s, e) => { SetBinding(null); };
+            host.Archive.Opened += ArchiveOpened;
+            host.Archive.Closed += ArchiveClosed;
+        }
+
+        private void ArchiveOpened(object? sender, EventArgs e) => SetBinding(host.Archive.Current);
+        private void ArchiveClosed(object? sender, EventArgs e) => SetBinding(null);
+
+        private void OnDisposed(object? sender, EventArgs e)
+        {
+            host.Archive.Opened -= ArchiveOpened;
+            host.Archive.Closed -= ArchiveClosed;
         }
 
         private void ReloadList()
@@ -292,13 +284,15 @@ namespace ArchiveUI
     public enum AssetListViewOptions
     {
         SHOW_DETAILS = 1,
-        RENAMABLE = 2,
+        RENAMABLE = 2, // Still need to implement
         CATEGORIZE_TYPE = 4,
         ARCHIVE_BOUND = 8,
+        MULTI_SELECT = 16,
 
 
-        ARCHIVE_VIEWER = 1 + 2,// for testing
-        LEVEL_EDITOR = 2 + 4 + 8,
+        ARCHIVE_VIEWER = 1 + 2 + 16,// for testing
+        LEVEL_EDITOR = 2 + 4 + 8 + 16,
         REFERENCES = 2 + 4 + 8,
+        ASSET_PICKER = 2 + 8
     }
 }

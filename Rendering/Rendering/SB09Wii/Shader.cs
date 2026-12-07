@@ -45,7 +45,7 @@ namespace Plankton.Rendering.SB09Wii
         public override void UpdateAssociates()
         {
             resourcePool.DoActionOnPool(resourcePool.aEffectPool, (entry) => {
-                if (((EffectBase)entry).GetShaderID() == asset.uidSelf) { entry.UpdateAssociates(); }
+                if (((EffectBase)entry).GetShaderIDs().Contains(asset.uidSelf)) { entry.UpdateAssociates(); }
             });
         }
     }

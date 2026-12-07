@@ -325,6 +325,8 @@ namespace Plankton.Custom_Controls
             {
                 renderthis = (GeometryBase)geom;
 
+                //renderthis.Render(solidColorShader);
+                
                 if (!renderthis.CanRender)
                     continue;
 
@@ -505,7 +507,7 @@ namespace Plankton.Custom_Controls
             }
         }
 
-        private void SetupTextures(GeometryBase renderthis)
+        private void SetupTextures(RenderPassBase renderthis)
         {
             GL.ActiveTexture(TextureUnit.Texture0);
             if (renderthis.textureSet.diffuseMap.hasHandle) { GL.BindTexture(TextureTarget.Texture2D, renderthis.textureSet.diffuseMap.handle); }
@@ -570,20 +572,23 @@ namespace Plankton.Custom_Controls
             {
                 renderthis = (GeometryBase)geom;
 
-                if (!renderthis.CanRender || (renderSettings.alphaTransparency && renderthis.isTransparent)) continue;//) { continue; }//
-                if (renderthis.CulledInstanceInfos.Count == 0) continue;
-
-                shader.SetInt("Flags", renderthis.Flags);
-                shader.SetInt("ShaderOpsFlags", (int)renderthis.ShaderOpsFlags);
-                shader.SetColor4("ambientScale", renderthis.ambientScale);
-                shader.SetFloat("environmentScale", renderthis.environmentScale);
-
-                SetupTextures(renderthis);
+                renderthis.ApplyShaderConstants(shader);
+                foreach (RenderPassBase pass in renderthis.passes)
+                {
+                    if (!pass.CanRender) { continue; }
+                    if (renderSettings.alphaTransparency && pass.sort) continue;//) { continue; }//
 
 
-                renderthis.Render();
+                    RenderStateDefaults.Apply(false);
+                    pass.SetShaderConstants(shader);
+                    pass.ApplyRenderStates();
+
+                    SetupTextures(pass);
+
+                    renderthis.Render();
+                }
             }
-
+            RenderStateDefaults.Apply(false);
             if (!renderSettings.alphaTransparency) return;
             // ALPHA TRANSPARENCY
             //return; // Disabled for now because of performance reasons. Optimize via compute shader perhaps?
@@ -592,9 +597,13 @@ namespace Plankton.Custom_Controls
             {
                 renderthis = (GeometryBase)geom;
 
-                if (!renderthis.CanRender || !renderthis.isTransparent) { continue; }
+                if (renderthis.passes.Any(pass => pass.sort && pass.CanRender))
+                {
+                    transparentGeometries.Add(renderthis);
+                }
 
-                transparentGeometries.Add(renderthis);
+
+                
             }
 
             List<InstanceDepth> depthList = new List<InstanceDepth>();
@@ -620,26 +629,34 @@ namespace Plankton.Custom_Controls
                     depthList.Add(new InstanceDepth(geometryIndex, instanceIndex, depth));
                 }
             }
+
+            Debug.debugWindow.AddEntry("nrnrne", transparentGeometries.Count.ToString());
             // Sort via depth
             depthList.Sort((a, b) => b.Depth.CompareTo(a.Depth));
 
-            renderhelper.EnableBlending();
+            //renderhelper.EnableBlending();
 
             foreach (InstanceDepth instanceDepth in depthList)
             {
-                renderthis = transparentGeometries[instanceDepth.GeometryIndex];
+                GeometryBase geometry = transparentGeometries[instanceDepth.GeometryIndex];
+                
 
-                shader.SetInt("Flags", renderthis.Flags);
-                shader.SetInt("ShaderOpsFlags", (int)renderthis.ShaderOpsFlags);
-                shader.SetColor4("ambientScale", renderthis.ambientScale);
-                shader.SetFloat("environmentScale", renderthis.environmentScale);
+                geometry.ApplyShaderConstants(shader);
+                foreach (RenderPassBase pass in geometry.passes)
+                {
+                    if (!pass.CanRender || !pass.sort) continue;
 
-                SetupTextures(renderthis);
+                    pass.SetShaderConstants(shader);
+                    SetupTextures(pass);
 
-                renderthis.RenderInstance(instanceDepth.InstanceIndex);
+                    RenderStateDefaults.Apply(true);
+                    pass.ApplyRenderStates();
+                    geometry.RenderInstance(instanceDepth.InstanceIndex);
+                }
             }
+            RenderStateDefaults.Apply(false);
 
-            renderhelper.DisableBlending();
+            //renderhelper.DisableBlending();
         }
 
         public int ReadSelectionIndex(int x, int y)

@@ -52,10 +52,7 @@ public sealed class OpenInToolStripMenuItem : ToolStripMenuItem
         IReadOnlyList<IEditorProvider> providers =
             editors.GetProvidersFor(target);
 
-        var newItem = new ToolStripMenuItem("New")
-        {
-            Enabled = providers.Count > 0
-        };
+        
 
         foreach (IEditorProvider provider in providers)
         {
@@ -66,10 +63,9 @@ public sealed class OpenInToolStripMenuItem : ToolStripMenuItem
                 editors.OpenWith(provider, target);
             };
 
-            newItem.DropDownItems.Add(providerItem);
+            DropDownItems.Add(providerItem);
         }
 
-        DropDownItems.Add(newItem);
     }
 
     private void AddOpenEditors(EditorTarget target)

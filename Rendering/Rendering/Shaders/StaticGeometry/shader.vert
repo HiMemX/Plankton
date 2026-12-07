@@ -16,6 +16,11 @@ out vec2 environmentUV;
 
 uniform int Flags;
 uniform int ShaderOpsFlags;
+// GX material texture matrices are two rows of four floats.
+// Upload row vectors with dot(row, vec4(s, t, 1, 1)) semantics as described in the report.
+uniform bool useGxUvTransforms = false;
+uniform vec4 gxUv0Rows[2];
+uniform vec4 gxUv1Rows[2];
 
 
 //layout (location = 5) in int aFlags; // 8: use Normals, 4: use Colors, 2: has Diffuse, 1: has Lightmap
@@ -29,7 +34,17 @@ void main()
     UV1 = aUV1;
     UV2 = aUV2;
     UV3 = aUV3;
+    if (useGxUvTransforms && (ShaderOpsFlags & 0x2000) != 0) {
+        vec4 st = vec4(aUV1, 1.0, 1.0);
+        UV1 = vec2(dot(gxUv0Rows[0], st), dot(gxUv0Rows[1], st));
+    }
+    if (useGxUvTransforms && (ShaderOpsFlags & 0x4000) != 0) {
+        vec4 st = vec4(aUV2, 1.0, 1.0);
+        UV2 = vec2(dot(gxUv1Rows[0], st), dot(gxUv1Rows[1], st));
+    }
     Color = vec4(0,0,0,1);
+    lightkitUV = vec2(0.5);
+    lightKitLighting = vec4(0.0, 0.0, 0.0, 1.0);
     Normal = normalize(transpose(inverse(mat3(aInstanceMat))) * aNormal);
     FlagsOut = Flags;
 
@@ -45,35 +60,18 @@ void main()
         }
     }
 
-    lightkitidx = lightkitIndex;
-    if(lightkitIndex != -1 && useLightKit) {
-        float align1 = dot(Normal, lightkits[lightkitIndex].light1);// / length(Normal) / length(lightkits[lightkitIndex].light1);
-        float align2 = dot(Normal, lightkits[lightkitIndex].light2);// / length(Normal) / length(lightkits[lightkitIndex].light2);
+    lightkitidx = (useLightKit && lightkitIndex >= 0 && lightkitIndex < 12)
+        ? lightkitIndex : -1;
+    if (lightkitidx >= 0) {
+        lightkit kit = lightkits[lightkitidx];
+        lightkitUV = 0.4375 * vec2(dot(Normal, kit.light1), dot(Normal, kit.light2))
+                   + vec2(0.53125);
 
-        lightkitUV = 0.4375 * vec2(align1, align2) + vec2(0.53125);
-        
-
-    
-        float align3 = max(0, dot(Normal, lightkits[lightkitIndex].light3));
-        float align4 = max(0, dot(Normal, lightkits[lightkitIndex].light4));
-
-        vec4 lightcolor3 = vec4(lightkits[lightkitIndex].color3 * align3 / 2, 1);//, vec4(0,0,0,1), vec4(1,1,1,1));
-        vec4 lightcolor4 = vec4(lightkits[lightkitIndex].color4 * align4 / 2, 1);// vec4(0,0,0,1), vec4(1,1,1,1));
-
-        //lightKitLighting = lightkits[lightkitIndex].ambientcolor + lightcolor3 + lightcolor4;
-        
-        vec4 vertexPreLighting = vec4(lightkits[lightkitIndex].ambientcolor, 1);
-
-        if(useVertexColor){
-            vertexPreLighting = Color;
-        }
-
-        lightKitLighting = clamp(vertexPreLighting + lightcolor3 + lightcolor4, vec4(0,0,0,1), vec4(1,1,1,1));
-
-        //lightKitLighting = clamp(Color + vec4(lightkits[lightkitIndex].ambientcolor, 1) + lightcolor3 + lightcolor4, vec4(0,0,0,1), vec4(1,1,1,1));
-
-        //Color = clamp(Color, vec4(0,0,0,1), vec4(1,1,1,1));
-        
+        float align3 = max(0.0, dot(Normal, kit.light3));
+        float align4 = max(0.0, dot(Normal, kit.light4));
+        vec3 ambient = useVertexColor ? Color.rgb : kit.ambientcolor;
+        vec3 raster = ambient + 0.5 * (kit.color3 * align3 + kit.color4 * align4);
+        lightKitLighting = vec4(clamp(raster, 0.0, 1.0), Color.a);
     }
 
     vec4 viewPosition = view * (aInstanceMat * vec4(aPosition, 1.0f));

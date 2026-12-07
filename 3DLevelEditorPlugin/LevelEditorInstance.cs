@@ -6,6 +6,7 @@ using Plankton.Special_Editors.Level_Editor;
 using Plankton;
 using Plankton.Special_Editors.Level_Editor.EditableContainers;
 using HoArchive;
+using ArchiveUI;
 
 namespace _3DLevelEditorPlugin;
 
@@ -31,20 +32,14 @@ internal sealed class LevelEditorInstance : IEditor
             Dock = DockStyle.Fill
         };
 
-        var openInItem = new OpenInToolStripMenuItem(
-                host.Editors,
-                () =>
-                {
-                    TOCEntry? entry = control.GetSelectedAsset();
-                    if (entry == null) return null;
-                    AssetInfo? asset = new AssetInfo(host.Archive.Current, entry);
+        
 
-                    return asset == null
-                        ? null
-                        : new EditorTarget(asset);
-                });
-
-        control.levelViewRightClickMenu.Items.Add(openInItem);
+        AssetContextMenuBuilder.AddToMenuStrip(control.levelViewRightClickMenu, host, () =>
+        {
+            TOCEntry? entry = control.GetSelectedAsset();
+            if (entry == null) return null;
+            return new AssetInfo(host.Archive.Current, entry);
+        });
 
 
         control.handler = host.Archive.Current;

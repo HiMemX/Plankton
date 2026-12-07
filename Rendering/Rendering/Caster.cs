@@ -18,7 +18,8 @@ namespace Plankton.Rendering
             wmlTypeID.Model,
             wmlTypeID.GenericShader,
             wmlTypeID.Texture,
-            wmlTypeID.RawBlob
+            wmlTypeID.RawBlob,
+            wmlTypeID.RenderMode,
         };
 
         public static Base.BaseClass Cast(TOCEntry asset, ResourcePool resourcePool)
@@ -36,6 +37,7 @@ namespace Plankton.Rendering
             if (asset.entity is SB09WiiAsset.GenericShader) return new SB09Wii.Shader(asset, resourcePool);
             if (asset.entity is SB09WiiAsset.Texture) return new SB09Wii.Texture(asset, resourcePool);
             if (asset.entity is SB09WiiAsset.RawBlob) return new SB09Wii.Rawblob(asset, resourcePool);
+            if (asset.entity is SB09WiiAsset.RenderMode) return new SB09Wii.RenderMode(asset, resourcePool);
 
 
 

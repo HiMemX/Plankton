@@ -23,10 +23,52 @@ uniform sampler2D diffuseMap1;
 uniform sampler2D blendMap;
 uniform sampler2D lightkitLookups[12];
 
+uniform int MaterialOpsFlags;
+
 uniform vec4 ambientScale;
 uniform float environmentScale;
+// Wii_MaterialSettings has a separate alphaMul parameter. Set it when available.
+uniform float alphaMultiplier = 1.0;
+// Optional RenderState IDs 1/6/7. Leave disabled until the renderer supplies them.
+uniform bool alphaTestEnabled = false;
+uniform int alphaCompare = 7;
+uniform float alphaReference = 0.0;
+
+bool passesAlphaTest(float alpha)
+{
+    if (!alphaTestEnabled) return true;
+    if (alphaCompare == 0) return false;
+    if (alphaCompare == 1) return alpha < alphaReference;
+    if (alphaCompare == 2) return alpha == alphaReference;
+    if (alphaCompare == 3) return alpha <= alphaReference;
+    if (alphaCompare == 4) return alpha > alphaReference;
+    if (alphaCompare == 5) return alpha != alphaReference;
+    if (alphaCompare == 6) return alpha >= alphaReference;
+    return true;
+}
+
 
 uniform int ShaderOpsFlags;
+// Wii_ShaderStateOp.uvMapping. -1 preserves the existing UV binding convention.
+uniform int gxUvMapping = -1;
+
+// Optional exact inputs for the traced two-stage LightKit + diffuse path.
+// -1 leaves alpha in the compatibility path. The pair is raster alpha and K1.a.
+uniform vec2 gxKitDiffuseAlpha = vec2(-1.0);
+// Resolved GX K0.rgb, or use ambientScale.rgb as a preview approximation.
+uniform vec3 gxKitK0 = vec3(-1.0);
+uniform int gxDiffuseType = -1;
+uniform vec3 gxCoverageRaster = vec3(1.0);
+
+vec2 mappedUV(int shift, vec2 fallback)
+{
+    if (gxUvMapping < 0) return fallback;
+    int index = (gxUvMapping >> shift) & 3;
+    if (index == 0) return UV1;
+    if (index == 1) return UV2;
+    if (index == 2) return UV3;
+    return fallback;
+}
 
 struct FogInfo{
     vec4 fogColor;
@@ -35,6 +77,8 @@ struct FogInfo{
     int fogMode; // 0 == None, 1 == Linear, etc.
 };
 uniform FogInfo fog;
+// Set from bit 0x08 of the material state op's trailing flags byte.
+uniform bool gxMaterialFogEnabled = true;
 
 const int FOG_NONE        = 0;
 const int FOG_LINEAR      = 1;
@@ -90,7 +134,7 @@ float applyFogCurve(float x)
 
 float calculateFogFactor(float viewDepth)
 {
-    if (fog.fogMode == FOG_NONE)
+    if (!gxMaterialFogEnabled || fog.fogMode == FOG_NONE)
         return 0.0;
 
     float coordinate = calculateFogCoordinate(
@@ -130,17 +174,18 @@ void main()
     FragColor = vec4(0);
     
     if(useLightMap){
-        lightMapColor = texture(lightMap, UV2);
+        lightMapColor = texture(lightMap, mappedUV(4, UV2));
     }
     if(useDiffuseMap){
-        diffuseColor = texture(diffuseMap, UV1);
+        diffuseColor = texture(diffuseMap, mappedUV(2, UV1));
     }
     if(useDiffuseMap1){
-        diffuse1Color = texture(diffuseMap1, UV1);
+        diffuse1Color = texture(diffuseMap1, mappedUV(2, UV1));
     }
-    if(useBlendMap){
-        if(useLightMap) blendValue = texture(blendMap, UV3).r;
-        else{ blendValue = texture(blendMap, UV2).r; }
+    if (useBlendMap) {
+        vec2 fallback = useLightMap ? UV3 : UV2;
+        vec2 uv = (ShaderOpsFlags & 0x8000) != 0 ? UV3 : mappedUV(6, fallback);
+        blendValue = texture(blendMap, uv).r;
     }
 
     if(useEnvironmentMap){
@@ -148,27 +193,23 @@ void main()
     }
 
 
-    FragColor = vec4(useLightKits, (ShaderOpsFlags & 0x40) != 0, 0, 1);
-    
-    //return;
+    if (useBlendMap && useDiffuseMap1)
+        diffuseColor = mix(diffuseColor, diffuse1Color, blendValue);
 
+    // Ambient and lightmap color affect RGB. Wii alpha uses its own TEV path.
+    FragColor.rgb = ambientScale.rgb * diffuseColor.rgb * lightMapColor.rgb;
+    FragColor.a = diffuseColor.a * alphaMultiplier;
+    if (useVertexColor)
+        FragColor.a *= Color.a;
 
-
-    if(useBlendMap && useDiffuseMap1) diffuseColor = mix(diffuseColor,diffuse1Color, blendValue);
-    
-    FragColor = ambientScale * diffuseColor * lightMapColor;
-    
-
-    vec3 combinedLighting = vec3(0);
-
-    if (useVertexColor){
-        combinedLighting = Color.rgb;
-    }
-
-    if (lightkitidx != -1 && (useLightKits)){
-        
-        
-        // Indexing directly yields glitchy results so this is the workaround
+    // A missing LightKit does not turn the GX raster/material color black.
+    vec3 lightingFactor = vec3(1.0);
+    // For texture types 0/2 with this simple feature set, InitShader selects
+    // stages 22 and 39 (type 2 can append a stage, so restrict the exact path to 0).
+    const int kitDiffuseMask = 0x400000 | 0x300000 | 0x8000 | 0x107;
+    bool kitDiffuse = (ShaderOpsFlags & kitDiffuseMask) == 0x101 && gxDiffuseType == 0;
+    if (lightkitidx >= 0 && useLightKits) {
+        // Static sampler indexing works around driver issues with sampler arrays.
         if(lightkitidx == 0) vertexColor = texture(lightkitLookups[0], lightkitUV);
         else if(lightkitidx == 1) vertexColor = texture(lightkitLookups[1], lightkitUV);
         else if(lightkitidx == 2) vertexColor = texture(lightkitLookups[2], lightkitUV);
@@ -181,19 +222,36 @@ void main()
         else if(lightkitidx == 9) vertexColor = texture(lightkitLookups[9], lightkitUV);
         else if(lightkitidx == 10) vertexColor = texture(lightkitLookups[10], lightkitUV);
         else if(lightkitidx == 11) vertexColor = texture(lightkitLookups[11], lightkitUV);
-
-        combinedLighting = lightKitLighting.rgb + vertexColor.rgb;
-        
+        lightingFactor = 2.0 * clamp(lightKitLighting.rgb + vertexColor.rgb, 0.0, 1.0);
+    } else if (useVertexColor) {
+        lightingFactor = 2.0 * clamp(Color.rgb, 0.0, 1.0);
+    }
+    FragColor.rgb *= lightingFactor;
+    if (kitDiffuse && lightkitidx >= 0) {
+        // Stage 22 writes C1 = clamp(RASC + TEXC * K0.rgb).
+        // Stage 39 writes CPREV = clamp(diffuse.rgb * C1 * 2).
+        vec3 k0 = all(greaterThanEqual(gxKitK0, vec3(0.0))) ? gxKitK0 : ambientScale.rgb;
+        vec3 c1 = clamp(lightKitLighting.rgb + vertexColor.rgb * k0, 0.0, 1.0);
+        FragColor.rgb = clamp(2.0 * diffuseColor.rgb * c1, 0.0, 1.0);
+        if (all(greaterThanEqual(gxKitDiffuseAlpha, vec2(0.0)))) {
+            float aPrev = clamp(vertexColor.a * gxKitDiffuseAlpha.y, 0.0, 1.0);
+            FragColor.a = clamp(aPrev + diffuseColor.a * gxKitDiffuseAlpha.x, 0.0, 1.0);
+        }
     }
 
-    if(useVertexColor || useLightKits){
-        FragColor.rgb *= 2 * clamp(combinedLighting, 0, 1);
+    // The simple depth/coverage shader family uses texture alpha for RGB
+    // and a constant for alpha. This also applies when RGB writes are masked.
+    if ((ShaderOpsFlags & 0x400001) == 0x400001 && gxDiffuseType >= 0) {
+        bool constantOne = gxDiffuseType == 1 || gxDiffuseType == 3;
+        FragColor = vec4(diffuseColor.a * gxCoverageRaster, constantOne ? 1.0 : 0.0);
     }
-    
-    if(!useLightKits && !useVertexColor && !useLightMap) FragColor.rgb = vec3(0);
+    FragColor.rgb = clamp(FragColor.rgb + environmentScale * environmentMapColor.rgb, 0.0, 1.0);
 
+    FragColor.a = clamp(FragColor.a, 0.0, 1.0);
+    if (!passesAlphaTest(FragColor.a))
+        discard;
 
-    FragColor.rgb = clamp(FragColor.rgb + environmentScale * environmentMapColor.rgb, 0, 1);
+    if ((MaterialOpsFlags & 0x08) == 0) return; // Skip fog if the material state op disables it.
     
     float fogFactor = calculateFogFactor(viewDepth);
 
