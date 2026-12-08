@@ -700,7 +700,7 @@ namespace Plankton.Special_Editors.Level_Editor
 
         private void openLinkAssetButton_Click(object sender, EventArgs e)
         {
-
+            renderer.Screenshot();
         }
 
         private void tempButtonRemove_Click(object sender, EventArgs e)

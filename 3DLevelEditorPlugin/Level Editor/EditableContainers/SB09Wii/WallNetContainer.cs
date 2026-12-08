@@ -27,18 +27,21 @@ namespace Plankton.Special_Editors.Level_Editor.EditableContainers.SB09Wii
         public override void AddRenderInstances(PrimitiveInstance baseinstance, RenderHelper helper) // Optimize this lol
         {
             baseinstance.data.matrix = GetInstanceMatrix();
-            baseinstance.data.color = GlobalRenderSettings.curveColor;
+            baseinstance.data.color = GlobalRenderSettings.wallNetColor;
 
-            Vector3 prev = asset.Vertices[0].GetVector3();
-            for (int i = 1; i < asset.Vertices.Count; i += 1)
+            foreach(WallNet.Edge edge in asset.Edges)
             {
-                Vector3 next = asset.Vertices[i].GetVector3();
+                Vector3 src = asset.Vertices[edge.srcVertex].GetVector3();
+                Vector3 dst = asset.Vertices[edge.dstVertex].GetVector3();
 
-                helper.AddLine(baseinstance.Clone(
-                    helper.GetLineMatrix(prev, next)
-                    ));
+                PrimitiveInstance prim = baseinstance.Clone(
+                    helper.GetLineMatrix(src, dst)
+                    );
 
-                prev = next;
+                prim.data.color = GlobalRenderSettings.wallNetColor;
+
+                helper.AddLine(prim);
+
 
             }
         }

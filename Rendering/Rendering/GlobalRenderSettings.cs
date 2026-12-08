@@ -21,6 +21,7 @@ namespace Plankton.Rendering
         public static Color4 movePointColor = Color4.HotPink;
         public static Color4 curveColor = Color4.Black;
         public static Color4 directionColor = Color4.Lime;
+        public static Color4 wallNetColor = Color4.Lime;
 
         public static int curveRenderResolution = 10;
     }

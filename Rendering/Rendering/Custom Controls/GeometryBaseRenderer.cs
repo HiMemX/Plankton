@@ -222,6 +222,11 @@ namespace Plankton.Custom_Controls
             StartRenderLoop();
         }
 
+        public void Screenshot()
+        {
+            glControl.SavePNG();
+        }
+
         public void StartRenderLoop()
         {
             drawTimer.Interval = 1000 / TargetFps;

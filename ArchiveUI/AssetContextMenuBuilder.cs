@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -28,8 +29,28 @@ namespace ArchiveUI
                 getAsset
                 );
 
+            var extractItem = new ToolStripMenuItem("Extract Asset");
+            extractItem.Click += (sender, e) => ExtractAsset(getAsset);
+
             strip.Items.Add(referencesItem);
             strip.Items.Add(openInItem);
+            strip.Items.Add(extractItem);
+        }
+
+        public static void ExtractAsset(Func<AssetInfo?> getAsset)
+        {
+            AssetInfo? asset = getAsset();
+            if (asset == null) return;
+
+            using (var dialog = new SaveFileDialog())
+            {
+                dialog.FileName = asset.Archive.GetName(asset.Entry.uidSelf);
+                dialog.Filter = "All Files|*.*";
+                if (dialog.ShowDialog() == DialogResult.OK)
+                {
+                    System.IO.File.WriteAllBytes(dialog.FileName, asset.Entry.data.ToArray());
+                }
+            }
         }
     }
 }

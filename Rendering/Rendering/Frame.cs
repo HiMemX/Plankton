@@ -5,6 +5,12 @@ using System.Text;
 using System.Threading.Tasks;
 using OpenTK.Graphics.OpenGL4;
 
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Windows.Forms;
+
+using PixelFormat = OpenTK.Graphics.OpenGL4.PixelFormat;
+
 namespace Plankton.Rendering
 {
     public class Frame
@@ -308,6 +314,83 @@ namespace Plankton.Rendering
             GL.BindFramebuffer(
                 FramebufferTarget.Framebuffer,
                 0);
+        }
+
+        public bool SavePNG(string filePath = null)
+        {
+            GL.GetInteger(GetPName.ReadFramebufferBinding, out int previousReadFBO);
+            GL.GetInteger(GetPName.DrawFramebufferBinding, out int previousDrawFBO);
+            GL.GetInteger(GetPName.TextureBinding2D, out int previousTexture);
+
+            using var bitmap = new Bitmap(
+                width,
+                height,
+                System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+
+            try
+            {
+                if (samples > 1)
+                    Resolve();
+
+                GL.BindTexture(TextureTarget.Texture2D, texture);
+
+                BitmapData data = bitmap.LockBits(
+                    new Rectangle(0, 0, width, height),
+                    ImageLockMode.WriteOnly,
+                    System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+
+                try
+                {
+                    GL.GetTexImage(
+                        TextureTarget.Texture2D,
+                        0,
+                        PixelFormat.Bgra,
+                        PixelType.UnsignedByte,
+                        data.Scan0);
+                }
+                finally
+                {
+                    bitmap.UnlockBits(data);
+                }
+            }
+            finally
+            {
+                GL.BindTexture(
+                    TextureTarget.Texture2D,
+                    previousTexture);
+
+                GL.BindFramebuffer(
+                    FramebufferTarget.ReadFramebuffer,
+                    previousReadFBO);
+
+                GL.BindFramebuffer(
+                    FramebufferTarget.DrawFramebuffer,
+                    previousDrawFBO);
+            }
+
+            bitmap.RotateFlip(RotateFlipType.RotateNoneFlipY);
+
+            if (string.IsNullOrWhiteSpace(filePath))
+            {
+                using var dialog = new SaveFileDialog
+                {
+                    Title = "Save Frame",
+                    Filter = "PNG Image (*.png)|*.png",
+                    DefaultExt = "png",
+                    AddExtension = true,
+                    OverwritePrompt = true,
+                    FileName = "Frame.png"
+                };
+
+                if (dialog.ShowDialog() != DialogResult.OK)
+                    return false;
+
+                filePath = dialog.FileName;
+            }
+
+            bitmap.Save(filePath, ImageFormat.Png);
+
+            return true;
         }
     }
 }

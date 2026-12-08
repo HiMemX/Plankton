@@ -28,6 +28,7 @@ internal sealed class PreferencesService : IPreferencesService
             "Plankton",
             "preferences.json");
 
+
         jsonOptions = new JsonSerializerOptions
         {
             WriteIndented = true,
