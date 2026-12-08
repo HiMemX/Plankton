@@ -42,3 +42,10 @@ For customization, go to Edit -> Edit Preferences
 - CSHO (https://github.com/HiMemX/CSHO)<br>
 - libWiiSharp <br>
 - HexBox (https://www.nuget.org/packages/Be.Windows.Forms.HexBox) <br>
+
+<h2>AI disclaimer</h2>
+
+I'd like to formally disclose the fact that the development of Plankton does involve AI.
+Plankton has been my passion project of mine for over 4 years now. There is no AI agent integrated into the project and I do not intend to change that. 
+I use separate AI chatbots for tasks where the labor aspect far exeeds the learning aspect, or occasionally for advice on programming architecture.
+I do not blame you if you disapprove of my use of AI, but rest assured: I code for my own experience and fun. AI won't replace me, and I won't let it replace me.
