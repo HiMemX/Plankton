@@ -25,7 +25,7 @@ namespace Plankton.Special_Editors.Level_Editor
             
         }
 
-        public static void PreviewCamera(Camera camera, EditableContainer container) {
+        public static void PreviewCamera(Camera camera, SelectableRenderable container) {
             if(container is EditableContainers.SB09Wii.CameraContainer)
             {
                 PreviewSB09WiiCamera(camera, (EditableContainers.SB09Wii.CameraContainer)container);

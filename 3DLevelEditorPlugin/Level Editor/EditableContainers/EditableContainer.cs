@@ -13,7 +13,6 @@ namespace Plankton.Special_Editors.Level_Editor.EditableContainers
 {
     public abstract class EditableContainer : SelectableRenderable
     {
-        public TOCEntry entry;
 
         
 

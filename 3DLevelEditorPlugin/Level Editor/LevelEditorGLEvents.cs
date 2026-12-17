@@ -53,13 +53,13 @@ namespace Plankton.Special_Editors.Level_Editor
             {
                 selectedContainers.Clear();
             }
-            List<EditableContainer> containerstoadd = new();
+            List<Rendering.SelectableRenderable> containerstoadd = new();
 
 
             foreach (uint sel in sels)
             {
                 if (sel == -1) { continue; }
-                if (sel >= editableContainers.Count)
+                if (sel >= renderContainers.Count)
                 {
                     // Indicates a more serious error in the render pipeline
                     MessageBox.Show("Selection index higher than superInstance count! " + sel.ToString());
@@ -79,7 +79,7 @@ namespace Plankton.Special_Editors.Level_Editor
             int sel = renderer.ReadSelectionIndex(x, y);
 
             if (sel == -1) { return; }
-            if (sel >= editableContainers.Count)
+            if (sel >= renderContainers.Count)
             {
                 // Indicates a more serious error in the render pipeline
                 MessageBox.Show("Selection index higher than superInstance count! " + sel.ToString());
@@ -88,12 +88,12 @@ namespace Plankton.Special_Editors.Level_Editor
 
             if (renderer.ShiftPressed())
             {
-                if ((selectedContainers.Count > 0) && editableContainers[sel] == selectedContainers.Last()) RemoveSelectedContainer(selectedContainers.Last());
+                if ((selectedContainers.Count > 0) && renderContainers[sel] == selectedContainers.Last()) RemoveSelectedContainer(selectedContainers.Last());
 
-                else AddSelectedContainer(editableContainers[sel]); // Handles if already contains itself
+                else AddSelectedContainer(renderContainers[sel]); // Handles if already contains itself
             }
 
-            else SetSelectedContainer(editableContainers[sel]);
+            else SetSelectedContainer(renderContainers[sel]);
         }
 
         private void renderer_MouseMove(object sender, MouseEventArgs e)

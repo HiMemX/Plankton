@@ -96,7 +96,7 @@ namespace Plankton.Special_Editors.Level_Editor
             renderer.renderhelper.Clear();
 
             int i = 0;
-            foreach(EditableContainer container in editableContainers)
+            foreach(SelectableRenderable container in renderContainers)
             {
                 i++;
                 if (container.isInstanced) { continue; }
@@ -115,6 +115,34 @@ namespace Plankton.Special_Editors.Level_Editor
             renderer.renderhelper.Buffer();
 
         }
+
+        private void UpdateSubEditors()
+        {
+            renderer.MakeCurrent();
+
+            int i = 0;
+            foreach (SelectableRenderable container in activeEditors)
+            {
+                i++;
+                if (container.isInstanced) continue;
+
+                renderer.renderhelper.Clear(container);
+
+                enumInstanceFlags flags = 0;
+                if (selectedContainer != null)
+                {
+                    flags |= (selectedContainers.Contains(container)) ? enumInstanceFlags.OUTLINE : 0;
+                    flags |= selectedContainer == container ? enumInstanceFlags.ACTIVE : 0;
+                }
+
+                container.AddRenderInstances(new PrimitiveInstance(Matrix4x4.Identity, Color4.White, i, flags, enumDrawStageMask.DRAW_REGULAR | enumDrawStageMask.DRAW_SELECTION, enumDrawStageMask.DRAW_ALL, container), renderer.renderhelper);
+            }
+            
+            
+            renderer.renderhelper.Buffer();
+        }
+
+        
 
         private void DrawOriginPoint()
         {

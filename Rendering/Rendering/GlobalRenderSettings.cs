@@ -23,6 +23,6 @@ namespace Plankton.Rendering
         public static Color4 directionColor = Color4.Lime;
         public static Color4 wallNetColor = Color4.Lime;
 
-        public static int curveRenderResolution = 10;
+        public static int curveRenderResolution = 20;
     }
 }

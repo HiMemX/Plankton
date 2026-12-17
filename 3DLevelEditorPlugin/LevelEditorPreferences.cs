@@ -18,7 +18,6 @@ namespace _3DLevelEditorPlugin
         [TypeConverter(typeof(ExpandableObjectConverter))]
         public Preferences renderingPreferences { get; set; } = new();
 
-
         [DisplayName("Focus on Object")]
         [TypeConverter(typeof(KeybindTypeConverter))]
         [Editor(typeof(KeybindEditor), typeof(UITypeEditor))]
@@ -29,5 +28,6 @@ namespace _3DLevelEditorPlugin
 
         public Keybind duplicateObject { get; set; } = new Keybind(Keys.D, Keys.Shift);
         public Keybind cameraPreview { get; set; } = new Keybind(Keys.NumPad0);
+        public Keybind editObject { get; set; } = new Keybind(Keys.P);
     }
 }

@@ -54,8 +54,8 @@ namespace Plankton.Special_Editors.Level_Editor
         bool shouldCancelRightClickMenuOpening = false;
         bool shouldHandleMouseUp = true; // Is set to false when mouse click applies/cancels locrotscaleedit.
 
-        List<EditableContainer> selectedContainers = new();
-        EditableContainer selectedContainer
+        List<SelectableRenderable> selectedContainers = new();
+        SelectableRenderable selectedContainer
         {
             get
             {
@@ -64,11 +64,19 @@ namespace Plankton.Special_Editors.Level_Editor
             set
             {
                 if (value == null) selectedContainers = new();
-                else selectedContainers = new List<EditableContainer>() { value };
+                else selectedContainers = new List<SelectableRenderable>() { value };
             }
         }
 
         List<EditableContainer> editableContainers = new();
+
+        List<SelectableRenderable> activeEditors = new();
+
+        List<SelectableRenderable> renderContainers { get { return editableContainers.Select(k => k as SelectableRenderable).Concat(activeEditors).ToList(); } }
+
+
+        bool editMode = false; // Keeping it simple for now
+        SelectableRenderable? editingContainer = null;
 
         LevelEditorPreferences preferences;
 
@@ -125,7 +133,7 @@ namespace Plankton.Special_Editors.Level_Editor
 
             List<TOCEntry> selectedEntries = assetListView.SelectedItems.Select(k => k.entry).ToList();
 
-            AddSelectedContainers(editableContainers.Where(k => selectedEntries.Contains(k.entry)).ToList());
+            AddSelectedContainers(renderContainers.Where(k => selectedEntries.Contains(k.obj)).ToList());
         }
 
         private void SetAssetListViewFilter()
@@ -193,10 +201,12 @@ namespace Plankton.Special_Editors.Level_Editor
 
         
 
-        public void UpdateLocRotScale(List<EditableContainer> containers)
+        public void UpdateLocRotScale(List<SelectableRenderable> containers)
         {
-            
+            if (editingContainer != null) containers.Add(editingContainer);
+
             AssetsModifiedPreview?.Invoke(this, GetContainerInfos(containers));
+            UpdateSubEditors();
             //UpdateEasyEditPanelValues();
         }
 
@@ -222,31 +232,34 @@ namespace Plankton.Special_Editors.Level_Editor
             return null;
         }
 
-        private void UpdateNameLabel(EditableContainer container)
+        private void UpdateNameLabel(SelectableRenderable container)
         {
-            assetNameLabel.Text = handler.GetName(container.entry.uidSelf);
+            if (container.obj is TOCEntry) { assetNameLabel.Text = handler.GetName(container.entry.uidSelf);  }
+
+
+            
         }
 
-        public void OnNewSelection(EditableContainer container)
+        public void OnNewSelection(SelectableRenderable container)
         {
 
             UpdateRenderInstances();
-            selectedPropertyGrid.SelectedObject = container.entry.entity;
+            selectedPropertyGrid.SelectedObject = container.obj;
             UpdateNameLabel(container);
 
             lrsEditor.ApplyEdit();
             UpdateEasyEditPanelValues();
         }
-        public void AddSelectedContainer(EditableContainer container)
+        public void AddSelectedContainer(SelectableRenderable container)
         {
             selectedContainers.Remove(container); // If container already is in list, remove it first
             selectedContainers.Add(container);
             OnNewSelection(container);
         }
 
-        public void AddSelectedContainers(List<EditableContainer> containers)
+        public void AddSelectedContainers(List<SelectableRenderable> containers)
         {
-            foreach(EditableContainer container in containers)
+            foreach(SelectableRenderable container in containers)
             {
                 if (selectedContainers.Contains(container)) continue;
                 selectedContainers.Add(container);
@@ -254,13 +267,13 @@ namespace Plankton.Special_Editors.Level_Editor
             OnNewSelection(selectedContainer);
         }
 
-        public void RemoveSelectedContainer(EditableContainer container)
+        public void RemoveSelectedContainer(SelectableRenderable container)
         {
             selectedContainers.Remove(container);
             OnNewSelection(container);
         }
 
-        public void SetSelectedContainer(EditableContainer container)
+        public void SetSelectedContainer(SelectableRenderable container)
         {
             selectedContainer = container;
 
@@ -300,11 +313,12 @@ namespace Plankton.Special_Editors.Level_Editor
             }
         }
 
-        private List<AssetInfo> GetContainerInfos(List<EditableContainer> containers)
+        private List<AssetInfo> GetContainerInfos(List<SelectableRenderable> containers)
         {
             List<AssetInfo> infos = new();
-            foreach (EditableContainer container in containers)
+            foreach (SelectableRenderable container in containers)
             {
+                if (container.obj is not TOCEntry) continue;
                 if (container.entry.wmlTypeID == wmlTypeID.BSP) continue; // No need to update locrotscale of these, they stay constant
                 infos.Add(new AssetInfo(handler, container.entry));
             }
@@ -314,10 +328,11 @@ namespace Plankton.Special_Editors.Level_Editor
         private void NotifyAssetsModified()
         {
             List<AssetInfo> infos = new();
-            foreach (EditableContainer container in selectedContainers)
+            foreach (SelectableRenderable container in selectedContainers)
             {
+                if (container is not EditableContainer) continue;
                 List<byte> databefore = new(container.entry.data);
-                UpdateUnderlyingEntry(container);
+                UpdateUnderlyingEntry(container as EditableContainer);
                 infos.Add(new AssetInfo(handler, container.entry, databefore));
             }
             AssetsModified?.Invoke(this, infos);
@@ -328,7 +343,7 @@ namespace Plankton.Special_Editors.Level_Editor
             if (selectedContainers.Count == 0) return;
 
 
-            EditableContainer selectedContainer = selectedContainers.Last();
+            SelectableRenderable selectedContainer = selectedContainers.Last();
 
             if (lrsEditor.GetMode() == EditMode.NONE)
             {
@@ -348,7 +363,7 @@ namespace Plankton.Special_Editors.Level_Editor
         {
             lrsEditor.ClearCallbacks();
 
-            foreach (EditableContainer container in selectedContainers)
+            foreach (SelectableRenderable container in selectedContainers)
             {
                 lrsEditor.GetPositionCallbacks.Add(() => { return container.GetPosition(); });
                 lrsEditor.GetScaleCallbacks.Add(() => { return container.GetScale(); });
@@ -436,7 +451,7 @@ namespace Plankton.Special_Editors.Level_Editor
             {
                 return containerTypesCheckedListBox.GetItemChecked(itemIndex);
             }
-            return false;
+            return true;
         }
 
 
@@ -462,12 +477,38 @@ namespace Plankton.Special_Editors.Level_Editor
             }
         }
 
+        private void EditModeToggled()
+        {
+            activeEditors.Clear();
+
+            editingContainer = null;
+            if (editMode) {
+                editingContainer = selectedContainer;
+                selectedContainer = selectedContainer;
+
+                activeEditors = selectedContainer.GetEditors().ToList();
+            }
+
+            UpdateRenderInstances();
+
+            //Debug.debugWindow.AddEntry("EditModeToggled", editMode.ToString(), DebugEntryType.NORMAL);
+        }
+
         private void handleUserInput()
         {
 
             if (renderer.IsPressed(preferences.focusOnObject))
             {
                 FocusOnSelectedObject();   
+                return;
+            }
+
+            if (renderer.IsPressed(preferences.editObject) && (selectedContainer != null)) {
+                editMode = !editMode;
+
+                EditModeToggled();
+                 
+                renderer.RemovePressedKey(preferences.editObject);
                 return;
             }
 

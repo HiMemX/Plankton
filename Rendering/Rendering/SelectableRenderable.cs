@@ -1,9 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
-using System.Numerics;
+using HoArchive;
 
 namespace Plankton.Rendering
 {
@@ -25,7 +26,13 @@ namespace Plankton.Rendering
         public virtual Vector3 GetScale() { return Vector3.One; }
         public virtual void SetScale(Vector3 scale) { }
 
+        public virtual IEnumerable<SelectableRenderable> GetEditors() { return new List<SelectableRenderable>(); }
+
         public virtual void AddRenderInstances(PrimitiveInstance baseinstance, RenderHelper helper) { }
+
+
+        public TOCEntry entry { get { return obj as TOCEntry; } set { obj = value; } }
+        public object obj;
     }
 
     public enum SelectableRenderableRenderType
